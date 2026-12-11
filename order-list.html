@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的订单 - 美味餐厅</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="common.css">
+    <style>
+        .order-page {
+            min-height: 100vh;
+            background: #f5f5f5;
+            padding: 30px 20px;
+            padding-bottom: 30px;
+        }
+        
+        .page-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .page-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .status-tabs {
+            display: flex;
+            gap: 10px;
+            background: white;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+        
+        .status-tab {
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: #666;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        
+        .status-tab:hover {
+            background: rgba(255,107,53,0.1);
+            color: #ff6b35;
+        }
+        
+        .status-tab.active {
+            background: #ff6b35;
+            color: white;
+        }
+        
+        .order-card {
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 15px;
+            background: #fafafa;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .order-no {
+            color: #999;
+            font-size: 13px;
+        }
+        
+        .order-status {
+            font-weight: 600;
+            font-size: 13px;
+        }
+        
+        .order-items {
+            padding: 15px;
+        }
+        
+        .order-item {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        
+        .order-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .item-img {
+            width: 60px;
+            height: 60px;
+            border-radius: 6px;
+            object-fit: cover;
+        }
+        
+        .item-info {
+            flex: 1;
+        }
+        
+        .item-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .item-price {
+            color: #ff6b35;
+            font-weight: 600;
+        }
+        
+        .item-qty {
+            color: #999;
+            font-size: 13px;
+        }
+        
+        .item-detail-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            background: #fff5f0;
+            color: #ff6b35;
+            border-radius: 10px;
+            font-size: 11px;
+            margin-right: 5px;
+            margin-bottom: 3px;
+        }
+        
+        .order-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            background: #fafafa;
+            border-top: 1px solid #eee;
+        }
+        
+        .order-total {
+            font-size: 16px;
+            font-weight: 700;
+            color: #ff6b35;
+        }
+        
+        .order-time {
+            color: #999;
+            font-size: 12px;
+        }
+        
+        .action-btn {
+            padding: 6px 16px;
+            border-radius: 15px;
+            font-size: 13px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #ff6b35;
+            color: white;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            color: #ff6b35;
+            border: 1px solid #ff6b35;
+        }
+        
+        .btn-primary:hover {
+            background: #e55a2b;
+        }
+        
+        .btn-outline:hover {
+            background: rgba(255,107,53,0.1);
+        }
+        
+        /* 空状态样式 */
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        
+        .empty-icon {
+            font-size: 80px;
+            color: #ddd;
+            margin-bottom: 20px;
+        }
+        
+        .empty-title {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .empty-text {
+            color: #999;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+        
+        .empty-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #ff6b35, #ff8c42);
+            color: white;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .empty-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255,140,0,0.4);
+        }
+        
+        /* 调试信息样式 */
+        .debug-info {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            font-size: 12px;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <script src="common.js"></script>
+    <script>if(!requireLogin()) {} else { renderHeader('user'); }</script>
+    
+    <main class="order-page">
+        <div class="page-container">
+            <h1 class="page-title"><i class="fa fa-list-alt" style="color:#ff6b35;margin-right:8px;"></i>我的订单</h1>
+            
+            <div class="status-tabs">
+                <div class="status-tab active" data-status="all">全部</div>
+                <div class="status-tab" data-status="pending">待付款</div>
+                <div class="status-tab" data-status="delivery">待配送</div>
+                <div class="status-tab" data-status="completed">已完成</div>
+            </div>
+            
+            <div id="orders-container"></div>
+        </div>
+    </main>
+    
+    <script>renderFooter();</script>
+    
+    <script>
+        // 状态标签配置
+        const statusLabels = {
+            pending: { label: '待付款', color: '#FF9800' },
+            delivery: { label: '待配送', color: '#2196F3' },
+            completed: { label: '已完成', color: '#9C27B0' }
+        };
+
+        // 状态映射（中文到英文）
+        const statusMap = {
+            '待付款': 'pending',
+            '待配送': 'delivery',
+            '已完成': 'completed'
+        };
+
+        // 初始化示例订单数据
+        function initSampleOrders() {
+            let orders = getData('orders', []);
+            
+            if (orders.length === 0) {
+                // 创建3条示例订单
+                orders = [
+                    {
+                        id: 'ORD1',
+                        orderNo: 'ORD202401151234001',
+                        address: {
+                            name: '张三',
+                            phone: '138****8888',
+                            address: '上海市浦东新区美食街88号'
+                        },
+                        items: [
+                            {
+                                id: 'd1',
+                                name: '招牌红烧肉',
+                                price: 58,
+                                quantity: 1,
+                                image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=150',
+                                flavor: '微辣',
+                                remark: '少油'
+                            }
+                        ],
+                        goodsTotal: 58,
+                        deliveryFee: 0,
+                        total: 58,
+                        status: 'completed',
+                        createTime: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString()
+                    },
+                    {
+                        id: 'ORD2',
+                        orderNo: 'ORD202401101845002',
+                        address: {
+                            name: '张三',
+                            phone: '138****8888',
+                            address: '上海市浦东新区美食街88号'
+                        },
+                        items: [
+                            {
+                                id: 'd2',
+                                name: '糖醋里脊',
+                                price: 48,
+                                quantity: 1,
+                                image: 'https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=150',
+                                flavor: '不辣',
+                                remark: ''
+                            },
+                            {
+                                id: 'd3',
+                                name: '宫保鸡丁',
+                                price: 32,
+                                quantity: 1,
+                                image: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=150',
+                                flavor: '中辣',
+                                remark: '少盐'
+                            }
+                        ],
+                        goodsTotal: 80,
+                        deliveryFee: 5,
+                        total: 85,
+                        status: 'delivery',
+                        createTime: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString()
+                    },
+                    {
+                        id: 'ORD3',
+                        orderNo: 'ORD202401051630003',
+                        address: {
+                            name: '张三',
+                            phone: '138****8888',
+                            address: '上海市浦东新区美食街88号'
+                        },
+                        items: [
+                            {
+                                id: 'd4',
+                                name: '番茄炒蛋',
+                                price: 28,
+                                quantity: 2,
+                                image: 'https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=150',
+                                flavor: '原味',
+                                remark: ''
+                            }
+                        ],
+                        goodsTotal: 56,
+                        deliveryFee: 5,
+                        total: 61,
+                        status: 'pending',
+                        createTime: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+                        payDeadline: new Date(Date.now() + 13 * 60 * 60 * 1000).toISOString()
+                    }
+                ];
+                
+                setData('orders', orders);
+                console.log('示例订单已初始化：', orders);
+            } else {
+                console.log('已有订单数据，数量：', orders.length);
+            }
+            
+            return orders;
+        }
+
+        // 格式化时间
+        function formatTime(timeStr) {
+            const date = new Date(timeStr);
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            return `${year}-${month}-${day} ${hours}:${minutes}`;
+        }
+
+        // 渲染空状态
+        function renderEmptyState() {
+            return `
+                <div class="empty-state">
+                    <div class="empty-icon"><i class="fa fa-shopping-bag"></i></div>
+                    <div class="empty-title">暂无订单</div>
+                    <div class="empty-text">去点些美食吧</div>
+                    <a href="dish-list.html" class="empty-btn">
+                        <i class="fa fa-cutlery"></i> 去点餐
+                    </a>
+                </div>
+            `;
+        }
+
+        // 渲染订单列表
+        function renderOrders(orders) {
+            const container = document.getElementById('orders-container');
+            
+            if (!orders || orders.length === 0) {
+                container.innerHTML = renderEmptyState();
+                return;
+            }
+            
+            // 按时间倒序排列
+            orders.sort((a, b) => new Date(b.createTime) - new Date(a.createTime));
+            
+            container.innerHTML = orders.map(order => {
+                const status = statusLabels[order.status] || { label: '未知', color: '#999' };
+                return `
+                    <div class="order-card">
+                        <div class="order-header">
+                            <span class="order-no">订单号：${order.orderNo}</span>
+                            <span class="order-status" style="color:${status.color}">${status.label}</span>
+                        </div>
+                        <div class="order-items">
+                            ${order.items.map(item => `
+                                <div class="order-item">
+                                    <div style="position: relative; width: 60px; height: 60px; flex-shrink: 0;">
+                                        <img src="${item.image}" class="item-img" alt="${item.name}" onerror="handleOrderImgError(this)">
+                                        <div style="display: none; position: absolute; top: 0; left: 0; width: 60px; height: 60px; background: linear-gradient(135deg, #fff5e6, #ffe0b3); align-items: center; justify-content: center; font-size: 20px;">🍽️</div>
+                                    </div>
+                                    <div class="item-info">
+                                        <div class="item-name">${item.name}</div>
+                                        <div>
+                                            ${item.flavor ? `<span class="item-detail-tag">${item.flavor}</span>` : ''}
+                                            ${item.remark ? `<span class="item-detail-tag">${item.remark}</span>` : ''}
+                                        </div>
+                                        <div class="item-price">¥${item.price} <span class="item-qty">x${item.quantity}</span></div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="order-footer">
+                            <div>
+                                <div class="order-time">${formatTime(order.createTime)}</div>
+                                <div class="order-total">合计：¥${order.total.toFixed(2)}</div>
+                            </div>
+                            ${order.status === 'pending' ? `<button class="action-btn btn-primary" onclick="goToPayment('${order.id}')">去支付</button>` : ''}
+                            ${order.status === 'completed' ? '<button class="action-btn btn-outline">再来一单</button>' : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 跳转支付页面
+        function goToPayment(orderId) {
+            const orders = getData('orders', []);
+            const order = orders.find(o => o.id === orderId);
+            
+            if (!order) {
+                showToast('订单不存在', 'error');
+                return;
+            }
+
+            // 检查订单是否已过期
+            if (order.payDeadline) {
+                const now = Date.now();
+                const deadline = new Date(order.payDeadline).getTime();
+                if (now > deadline) {
+                    showToast('订单已过期，请重新下单', 'error');
+                    return;
+                }
+            }
+
+            // 保存当前订单
+            setData('currentOrder', order);
+            showToast('正在跳转到支付页面...', 'info');
+            setTimeout(() => {
+                location.href = 'payment.html';
+            }, 500);
+        }
+
+        // 筛选订单
+        let currentFilter = 'all';
+        
+        function filterOrders(status) {
+            currentFilter = status;
+            
+            // 更新标签高亮
+            document.querySelectorAll('.status-tab').forEach(tab => {
+                if (tab.dataset.status === status) {
+                    tab.classList.add('active');
+                } else {
+                    tab.classList.remove('active');
+                }
+            });
+            
+            // 获取所有订单
+            const allOrders = getData('orders', []);
+            console.log('所有订单：', allOrders);
+            
+            // 筛选订单
+            let filtered = allOrders;
+            if (status !== 'all') {
+                filtered = allOrders.filter(o => o.status === status);
+            }
+            
+            console.log('筛选后的订单（状态：' + status + '）：', filtered);
+            renderOrders(filtered);
+        }
+
+        // 绑定标签点击事件
+        document.querySelectorAll('.status-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                filterOrders(this.dataset.status);
+            });
+        });
+
+        // 订单图片加载失败处理
+        function handleOrderImgError(img) {
+            console.warn('订单图片加载失败:', img.src);
+            img.style.display = 'none';
+            const placeholder = img.nextElementSibling;
+            if (placeholder) {
+                placeholder.style.display = 'flex';
+            }
+        }
+
+        // 页面加载
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('页面加载，开始初始化订单...');
+            
+            // 初始化示例订单
+            const orders = initSampleOrders();
+            console.log('初始化后的订单：', orders);
+            
+            // 获取用户订单并渲染
+            const userOrders = getUserOrders();
+            console.log('用户订单（getUserOrders）：', userOrders);
+            
+            renderOrders(userOrders);
+        });
+    </script>
+</body>
+</html>

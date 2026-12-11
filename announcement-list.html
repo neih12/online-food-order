@@ -1,0 +1,57 @@
+
+&lt;!DOCTYPE html&gt;
+&lt;html lang="zh-CN"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;公告中心 - 美味餐厅&lt;/title&gt;
+    &lt;link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"&gt;
+    &lt;link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&amp;display=swap" rel="stylesheet"&gt;
+    &lt;link rel="stylesheet" href="../../css/style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;script src="../../js/data.js"&gt;&lt;/script&gt;
+    &lt;script src="../../js/utils.js"&gt;&lt;/script&gt;
+    &lt;script src="../../js/components.js"&gt;&lt;/script&gt;
+    
+    &lt;script&gt;renderHeader('announcement')&lt;/script&gt;
+    
+    &lt;main&gt;
+        &lt;div class="page-header"&gt;
+            &lt;div class="container"&gt;
+                &lt;h1&gt;公告中心&lt;/h1&gt;
+                &lt;p&gt;了解餐厅最新动态&lt;/p&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+        
+        &lt;section class="section"&gt;
+            &lt;div class="container"&gt;
+                &lt;div class="announcement-list" id="announcement-list"&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/section&gt;
+    &lt;/main&gt;
+    
+    &lt;script&gt;renderFooter()&lt;/script&gt;
+    
+    &lt;script&gt;
+        function initPage() {
+            const data = getMockData();
+            const container = document.getElementById('announcement-list');
+            
+            container.innerHTML = data.announcements.map(ann =&gt; `
+                &lt;div class="announcement-item" onclick="window.location.href='announcement-detail.html?id=${ann.id}'"&gt;
+                    &lt;h3 class="announcement-title"&gt;${ann.title}&lt;/h3&gt;
+                    &lt;p class="announcement-meta"&gt;
+                        &lt;i class="fa fa-clock-o" style="margin-right: 5px;"&gt;&lt;/i&gt;
+                        ${ann.createTime}
+                    &lt;/p&gt;
+                &lt;/div&gt;
+            `).join('');
+        }
+        
+        document.addEventListener('DOMContentLoaded', initPage);
+    &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+

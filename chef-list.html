@@ -1,0 +1,57 @@
+
+&lt;!DOCTYPE html&gt;
+&lt;html lang="zh-CN"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;厨师团队 - 美味餐厅&lt;/title&gt;
+    &lt;link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"&gt;
+    &lt;link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&amp;display=swap" rel="stylesheet"&gt;
+    &lt;link rel="stylesheet" href="../../css/style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;script src="../../js/data.js"&gt;&lt;/script&gt;
+    &lt;script src="../../js/utils.js"&gt;&lt;/script&gt;
+    &lt;script src="../../js/components.js"&gt;&lt;/script&gt;
+    
+    &lt;script&gt;renderHeader('chef')&lt;/script&gt;
+    
+    &lt;main&gt;
+        &lt;div class="page-header"&gt;
+            &lt;div class="container"&gt;
+                &lt;h1&gt;厨师团队&lt;/h1&gt;
+                &lt;p&gt;专业的厨师团队，为您呈现美味佳肴&lt;/p&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+        
+        &lt;section class="section"&gt;
+            &lt;div class="container"&gt;
+                &lt;div class="chef-grid" id="chef-list"&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/section&gt;
+    &lt;/main&gt;
+    
+    &lt;script&gt;renderFooter()&lt;/script&gt;
+    
+    &lt;script&gt;
+        function initPage() {
+            const data = getMockData();
+            const container = document.getElementById('chef-list');
+            
+            container.innerHTML = data.chefs.map(chef =&gt; `
+                &lt;div class="chef-card"&gt;
+                    &lt;img src="${chef.avatar}" alt="${chef.name}" class="chef-avatar"&gt;
+                    &lt;h3 class="chef-name"&gt;${chef.name}&lt;/h3&gt;
+                    &lt;p class="chef-title"&gt;${chef.title}&lt;/p&gt;
+                    &lt;p class="chef-specialty"&gt;擅长：${chef.specialty}&lt;/p&gt;
+                    &lt;p class="chef-specialty" style="margin-top: 10px; font-size: 14px;"&gt;${chef.experience}&lt;/p&gt;
+                &lt;/div&gt;
+            `).join('');
+        }
+        
+        document.addEventListener('DOMContentLoaded', initPage);
+    &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+

@@ -1,0 +1,105 @@
+
+&lt;!DOCTYPE html&gt;
+&lt;html lang="zh-CN"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;留言反馈 - 美味餐厅&lt;/title&gt;
+    &lt;link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"&gt;
+    &lt;link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&amp;display=swap" rel="stylesheet"&gt;
+    &lt;link rel="stylesheet" href="../../css/style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;script src="../../js/data.js"&gt;&lt;/script&gt;
+    &lt;script src="../../js/utils.js"&gt;&lt;/script&gt;
+    &lt;script src="../../js/components.js"&gt;&lt;/script&gt;
+    
+    &lt;script&gt;renderHeader('feedback')&lt;/script&gt;
+    
+    &lt;main&gt;
+        &lt;div class="page-header"&gt;
+            &lt;div class="container"&gt;
+                &lt;h1&gt;留言反馈&lt;/h1&gt;
+                &lt;p&gt;您的宝贵意见是我们前进的动力&lt;/p&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+        
+        &lt;section class="section"&gt;
+            &lt;div class="container" style="max-width: 600px;"&gt;
+                &lt;div class="card" style="padding: 40px;"&gt;
+                    &lt;form id="feedback-form" onsubmit="handleSubmit(event)"&gt;
+                        &lt;div class="form-group"&gt;
+                            &lt;label class="form-label"&gt;姓名&lt;/label&gt;
+                            &lt;input type="text" class="form-input" id="name" required&gt;
+                        &lt;/div&gt;
+                        &lt;div class="form-group"&gt;
+                            &lt;label class="form-label"&gt;联系方式&lt;/label&gt;
+                            &lt;input type="text" class="form-input" id="contact" required&gt;
+                        &lt;/div&gt;
+                        &lt;div class="form-group"&gt;
+                            &lt;label class="form-label"&gt;反馈类型&lt;/label&gt;
+                            &lt;select class="form-input" id="type"&gt;
+                                &lt;option value="suggestion"&gt;建议&lt;/option&gt;
+                                &lt;option value="complaint"&gt;投诉&lt;/option&gt;
+                                &lt;option value="praise"&gt;表扬&lt;/option&gt;
+                                &lt;option value="other"&gt;其他&lt;/option&gt;
+                            &lt;/select&gt;
+                        &lt;/div&gt;
+                        &lt;div class="form-group"&gt;
+                            &lt;label class="form-label"&gt;留言内容&lt;/label&gt;
+                            &lt;textarea class="form-input form-textarea" id="content" required&gt;&lt;/textarea&gt;
+                        &lt;/div&gt;
+                        &lt;button type="submit" class="btn btn-primary" style="width: 100%;"&gt;提交留言&lt;/button&gt;
+                    &lt;/form&gt;
+                &lt;/div&gt;
+                
+                &lt;div style="margin-top: 40px; text-align: center;"&gt;
+                    &lt;h3 style="margin-bottom: 20px;"&gt;其他联系方式&lt;/h3&gt;
+                    &lt;div class="grid" style="grid-template-columns: repeat(3, 1fr); gap: 20px;"&gt;
+                        &lt;div class="card" style="padding: 30px; text-align: center;"&gt;
+                            &lt;i class="fa fa-phone" style="font-size: 32px; color: #ff6b35; margin-bottom: 10px;"&gt;&lt;/i&gt;
+                            &lt;p style="color: #666;"&gt;电话&lt;/p&gt;
+                            &lt;p style="font-weight: 600;"&gt;400-888-8888&lt;/p&gt;
+                        &lt;/div&gt;
+                        &lt;div class="card" style="padding: 30px; text-align: center;"&gt;
+                            &lt;i class="fa fa-envelope" style="font-size: 32px; color: #ff6b35; margin-bottom: 10px;"&gt;&lt;/i&gt;
+                            &lt;p style="color: #666;"&gt;邮箱&lt;/p&gt;
+                            &lt;p style="font-weight: 600;"&gt;service@delicious.com&lt;/p&gt;
+                        &lt;/div&gt;
+                        &lt;div class="card" style="padding: 30px; text-align: center;"&gt;
+                            &lt;i class="fa fa-map-marker" style="font-size: 32px; color: #ff6b35; margin-bottom: 10px;"&gt;&lt;/i&gt;
+                            &lt;p style="color: #666;"&gt;地址&lt;/p&gt;
+                            &lt;p style="font-weight: 600; font-size: 14px;"&gt;上海市浦东新区美食街88号&lt;/p&gt;
+                        &lt;/div&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/section&gt;
+    &lt;/main&gt;
+    
+    &lt;script&gt;renderFooter()&lt;/script&gt;
+    
+    &lt;script&gt;
+        function handleSubmit(e) {
+            e.preventDefault();
+            
+            const feedback = {
+                id: generateId(),
+                name: document.getElementById('name').value,
+                contact: document.getElementById('contact').value,
+                type: document.getElementById('type').value,
+                content: document.getElementById('content').value,
+                createTime: formatDate(new Date())
+            };
+            
+            const feedbacks = getData('feedbacks', []);
+            feedbacks.push(feedback);
+            setData('feedbacks', feedbacks);
+            
+            showToast('感谢您的反馈，我们会尽快处理！', 'success');
+            document.getElementById('feedback-form').reset();
+        }
+    &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+

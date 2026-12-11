@@ -1,0 +1,116 @@
+
+&lt;!DOCTYPE html&gt;
+&lt;html lang="zh-CN"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;我的评论 - 美味餐厅&lt;/title&gt;
+    &lt;link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"&gt;
+    &lt;link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&amp;display=swap" rel="stylesheet"&gt;
+    &lt;link rel="stylesheet" href="../../css/style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;script src="../../js/data.js"&gt;&lt;/script&gt;
+    &lt;script src="../../js/utils.js"&gt;&lt;/script&gt;
+    &lt;script src="../../js/components.js"&gt;&lt;/script&gt;
+    
+    &lt;script&gt;
+        if (!requireLogin()) {
+            document.write('&lt;p style="text-align:center;padding:50px;"&gt;请先登录...&lt;/p&gt;');
+        } else {
+            renderHeader('user');
+    &lt;/script&gt;
+    
+    &lt;main&gt;
+        &lt;section class="section"&gt;
+            &lt;div class="container"&gt;
+                &lt;div class="grid" style="grid-template-columns: 250px 1fr; gap: 30px;"&gt;
+                    &lt;div class="member-sidebar"&gt;
+                        &lt;a href="member-index.html" class="member-menu-item"&gt;
+                            &lt;i class="fa fa-user"&gt;&lt;/i&gt; 会员中心
+                        &lt;/a&gt;
+                        &lt;a href="order-list.html" class="member-menu-item"&gt;
+                            &lt;i class="fa fa-list"&gt;&lt;/i&gt; 我的订单
+                        &lt;/a&gt;
+                        &lt;a href="address-manage.html" class="member-menu-item"&gt;
+                            &lt;i class="fa fa-map-marker"&gt;&lt;/i&gt; 地址管理
+                        &lt;/a&gt;
+                        &lt;a href="favorites.html" class="member-menu-item"&gt;
+                            &lt;i class="fa fa-heart"&gt;&lt;/i&gt; 我的收藏
+                        &lt;/a&gt;
+                        &lt;a href="history.html" class="member-menu-item"&gt;
+                            &lt;i class="fa fa-history"&gt;&lt;/i&gt; 浏览历史
+                        &lt;/a&gt;
+                        &lt;a href="profile.html" class="member-menu-item"&gt;
+                            &lt;i class="fa fa-cog"&gt;&lt;/i&gt; 个人信息
+                        &lt;/a&gt;
+                        &lt;a href="password.html" class="member-menu-item"&gt;
+                            &lt;i class="fa fa-key"&gt;&lt;/i&gt; 修改密码
+                        &lt;/a&gt;
+                    &lt;/div&gt;
+                    
+                    &lt;div class="member-content"&gt;
+                        &lt;h2 style="margin-bottom: 30px;"&gt;我的评论&lt;/h2&gt;
+                        &lt;div id="comments-list"&gt;
+                        &lt;/div&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/section&gt;
+    &lt;/main&gt;
+    
+    &lt;script&gt;renderFooter()&lt;/script&gt;
+    
+    &lt;script&gt;
+        function initPage() {
+            const comments = getComments();
+            const container = document.getElementById('comments-list');
+            const data = getMockData();
+            
+            if (comments.length === 0) {
+                container.innerHTML = renderEmptyState(
+                    'comment',
+                    '暂无评论',
+                    '快去品尝美食吧'
+                );
+                return;
+            }
+            
+            container.innerHTML = comments.map(comment =&gt; {
+                const dish = data.dishes.find(d =&gt; d.id === comment.dishId);
+                return `
+                    &lt;div class="card" style="padding: 24px; margin-bottom: 20px;"&gt;
+                        &lt;div style="display: flex; justify-content: space-between; margin-bottom: 15px;"&gt;
+                            &lt;div style="font-weight: 600;"&gt;${dish ? dish.name : '商品'}&lt;/div&gt;
+                            &lt;button class="btn btn-sm" style="background: #ffebee; color: #c62828;" onclick="deleteComment('${comment.id}')"&gt;
+                                删除
+                            &lt;/button&gt;
+                        &lt;/div&gt;
+                        &lt;div style="margin-bottom: 10px; color: #f39c12;"&gt;
+                            ${'&lt;i class="fa fa-star"&gt;&lt;/i&gt;'.repeat(comment.rating)}
+                        &lt;/div&gt;
+                        &lt;p style="color: #666; margin-bottom: 10px;"&gt;${comment.content}&lt;/p&gt;
+                        &lt;p style="color: #999; font-size: 14px;"&gt;${comment.createTime}&lt;/p&gt;
+                    &lt;/div&gt;
+                `;
+            }).join('');
+        }
+        
+        function deleteComment(id) {
+            if (confirm('确定要删除这条评论吗？')) {
+                const key = getCommentsKey();
+                let comments = getData(key, []);
+                comments = comments.filter(c =&gt; c.id !== id);
+                setData(key, comments);
+                showToast('删除成功', 'success');
+                initPage();
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', initPage);
+    &lt;/script&gt;
+        }
+    &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+

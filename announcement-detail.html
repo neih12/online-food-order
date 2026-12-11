@@ -1,0 +1,69 @@
+
+&lt;!DOCTYPE html&gt;
+&lt;html lang="zh-CN"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;公告详情 - 美味餐厅&lt;/title&gt;
+    &lt;link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"&gt;
+    &lt;link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&amp;display=swap" rel="stylesheet"&gt;
+    &lt;link rel="stylesheet" href="../../css/style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;script src="../../js/data.js"&gt;&lt;/script&gt;
+    &lt;script src="../../js/utils.js"&gt;&lt;/script&gt;
+    &lt;script src="../../js/components.js"&gt;&lt;/script&gt;
+    
+    &lt;script&gt;renderHeader('announcement')&lt;/script&gt;
+    
+    &lt;main&gt;
+        &lt;section class="section"&gt;
+            &lt;div class="container" style="max-width: 800px;"&gt;
+                &lt;div class="announcement-detail" id="announcement-detail"&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/section&gt;
+    &lt;/main&gt;
+    
+    &lt;script&gt;renderFooter()&lt;/script&gt;
+    
+    &lt;script&gt;
+        function initPage() {
+            const params = new URLSearchParams(window.location.search);
+            const id = params.get('id');
+            const data = getMockData();
+            const ann = data.announcements.find(a =&gt; a.id === id);
+            
+            const container = document.getElementById('announcement-detail');
+            
+            if (!ann) {
+                container.innerHTML = `
+                    &lt;div style="text-align: center; padding: 60px;"&gt;
+                        &lt;p style="color: #999; margin-bottom: 20px;"&gt;公告不存在&lt;/p&gt;
+                        &lt;a href="announcement-list.html" class="btn btn-primary"&gt;返回列表&lt;/a&gt;
+                    &lt;/div&gt;
+                `;
+                return;
+            }
+            
+            container.innerHTML = `
+                &lt;h1 style="margin-bottom: 15px;"&gt;${ann.title}&lt;/h1&gt;
+                &lt;p style="color: #999; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid #eee;"&gt;
+                    &lt;i class="fa fa-clock-o"&gt;&lt;/i&gt; ${ann.createTime}
+                &lt;/p&gt;
+                &lt;div class="announcement-content"&gt;
+                    &lt;p style="line-height: 2;"&gt;${ann.content}&lt;/p&gt;
+                &lt;/div&gt;
+                &lt;div style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #eee;"&gt;
+                    &lt;a href="announcement-list.html" class="btn btn-outline"&gt;
+                        &lt;i class="fa fa-arrow-left"&gt;&lt;/i&gt; 返回列表
+                    &lt;/a&gt;
+                &lt;/div&gt;
+            `;
+        }
+        
+        document.addEventListener('DOMContentLoaded', initPage);
+    &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+

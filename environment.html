@@ -1,0 +1,69 @@
+
+&lt;!DOCTYPE html&gt;
+&lt;html lang="zh-CN"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;餐厅环境 - 美味餐厅&lt;/title&gt;
+    &lt;link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"&gt;
+    &lt;link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&amp;display=swap" rel="stylesheet"&gt;
+    &lt;link rel="stylesheet" href="../../css/style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;script src="../../js/data.js"&gt;&lt;/script&gt;
+    &lt;script src="../../js/utils.js"&gt;&lt;/script&gt;
+    &lt;script src="../../js/components.js"&gt;&lt;/script&gt;
+    
+    &lt;script&gt;renderHeader('environment')&lt;/script&gt;
+    
+    &lt;main&gt;
+        &lt;div class="page-header"&gt;
+            &lt;div class="container"&gt;
+                &lt;h1&gt;餐厅环境&lt;/h1&gt;
+                &lt;p&gt;舒适的用餐环境，让您享受美食时光&lt;/p&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+        
+        &lt;section class="section"&gt;
+            &lt;div class="container"&gt;
+                &lt;div class="gallery-grid" id="gallery"&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/section&gt;
+    &lt;/main&gt;
+    
+    &lt;div class="lightbox" id="lightbox" onclick="closeLightbox()"&gt;
+        &lt;button class="lightbox-close"&gt;&amp;times;&lt;/button&gt;
+        &lt;img id="lightbox-img" src="" alt="" class="lightbox-img"&gt;
+    &lt;/div&gt;
+    
+    &lt;script&gt;renderFooter()&lt;/script&gt;
+    
+    &lt;script&gt;
+        function initPage() {
+            const data = getMockData();
+            const container = document.getElementById('gallery');
+            
+            container.innerHTML = data.environmentImages.map(img =&gt; `
+                &lt;div class="gallery-item" onclick="openLightbox('${img.url}')"&gt;
+                    &lt;img src="${img.url}" alt="${img.title}"&gt;
+                &lt;/div&gt;
+            `).join('');
+        }
+        
+        function openLightbox(url) {
+            const lightbox = document.getElementById('lightbox');
+            const img = document.getElementById('lightbox-img');
+            img.src = url;
+            lightbox.classList.add('show');
+        }
+        
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.remove('show');
+        }
+        
+        document.addEventListener('DOMContentLoaded', initPage);
+    &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+

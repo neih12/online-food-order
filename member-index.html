@@ -1,0 +1,471 @@
+
+&lt;!DOCTYPE html&gt;
+&lt;html lang="zh-CN"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;会员中心 - 美味餐厅&lt;/title&gt;
+    &lt;link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"&gt;
+    &lt;link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&amp;display=swap" rel="stylesheet"&gt;
+    &lt;link rel="stylesheet" href="../../css/style.css"&gt;
+    &lt;style&gt;
+        .member-page {
+            min-height: 100vh;
+            background: #f5f5f5;
+        }
+        
+        .user-header {
+            background: linear-gradient(135deg, #ff6b35 0%, #ff8c42 100%);
+            color: white;
+            padding: 40px 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .user-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        }
+        
+        .user-info-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .user-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: #ff6b35;
+            font-weight: 700;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            flex-shrink: 0;
+        }
+        
+        .user-detail {
+            flex: 1;
+        }
+        
+        .user-name {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        
+        .user-level {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.3);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+        
+        .user-level i {
+            color: #ffd700;
+        }
+        
+        .function-section {
+            padding: 30px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .function-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 15px;
+        }
+        
+        .function-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            text-decoration: none;
+            color: inherit;
+        }
+        
+        .function-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        }
+        
+        .function-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            font-size: 24px;
+        }
+        
+        .function-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .orders-section {
+            padding: 0 20px 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .orders-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .view-all {
+            color: #ff6b35;
+            text-decoration: none;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .view-all:hover {
+            text-decoration: underline;
+        }
+        
+        .order-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+        }
+        
+        .order-card:hover {
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+        }
+        
+        .order-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .order-no {
+            color: #999;
+            font-size: 14px;
+        }
+        
+        .order-status {
+            font-weight: 600;
+            color: #ff6b35;
+        }
+        
+        .order-items {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            overflow-x: auto;
+        }
+        
+        .order-item-img {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+        
+        .order-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .order-total {
+            color: #ff6b35;
+            font-size: 18px;
+            font-weight: 700;
+        }
+        
+        .order-time {
+            color: #999;
+            font-size: 14px;
+        }
+        
+        .empty-state {
+            background: white;
+            border-radius: 12px;
+            padding: 60px 20px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        
+        .empty-icon {
+            font-size: 64px;
+            color: #ddd;
+            margin-bottom: 15px;
+        }
+        
+        .empty-text {
+            color: #999;
+            font-size: 16px;
+        }
+        
+        @media (max-width: 1200px) {
+            .function-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .user-header {
+                padding: 30px 15px;
+            }
+            
+            .user-avatar {
+                width: 80px;
+                height: 80px;
+                font-size: 32px;
+            }
+            
+            .user-name {
+                font-size: 22px;
+            }
+            
+            .function-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .function-card {
+                padding: 15px 8px;
+            }
+            
+            .function-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 18px;
+            }
+            
+            .function-name {
+                font-size: 12px;
+            }
+        }
+    &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;script src="../../js/data.js"&gt;&lt;/script&gt;
+    &lt;script src="../../js/utils.js"&gt;&lt;/script&gt;
+    &lt;script src="../../js/components.js"&gt;&lt;/script&gt;
+    
+    &lt;script&gt;
+        if (!requireLogin()) {
+            document.write('&lt;p style="text-align:center;padding:50px;"&gt;请先登录...&lt;/p&gt;');
+        } else {
+            renderHeader('user');
+        }
+    &lt;/script&gt;
+    
+    &lt;main class="member-page"&gt;
+        &lt;div class="user-header"&gt;
+            &lt;div class="user-info-wrapper container"&gt;
+                &lt;div class="user-avatar" id="user-avatar"&gt;U&lt;/div&gt;
+                &lt;div class="user-detail"&gt;
+                    &lt;div class="user-name" id="user-name"&gt;用户&lt;/div&gt;
+                    &lt;div class="user-level"&gt;
+                        &lt;i class="fa fa-crown"&gt;&lt;/i&gt;
+                        &lt;span id="user-level"&gt;普通会员&lt;/span&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+        
+        &lt;div class="function-section"&gt;
+            &lt;div class="section-title"&gt;
+                &lt;i class="fa fa-th-large" style="color: #ff6b35;"&gt;&lt;/i&gt;
+                功能入口
+            &lt;/div&gt;
+            &lt;div class="function-grid"&gt;
+                &lt;a href="order-list.html" class="function-card"&gt;
+                    &lt;div class="function-icon" style="background: linear-gradient(135deg, #ff6b35, #ff8c42); color: white;"&gt;
+                        &lt;i class="fa fa-shopping-bag"&gt;&lt;/i&gt;
+                    &lt;/div&gt;
+                    &lt;div class="function-name"&gt;订单管理&lt;/div&gt;
+                &lt;/a&gt;
+                &lt;a href="address-manage.html" class="function-card"&gt;
+                    &lt;div class="function-icon" style="background: linear-gradient(135deg, #27ae60, #2ecc71); color: white;"&gt;
+                        &lt;i class="fa fa-map-marker"&gt;&lt;/i&gt;
+                    &lt;/div&gt;
+                    &lt;div class="function-name"&gt;地址管理&lt;/div&gt;
+                &lt;/a&gt;
+                &lt;a href="history.html" class="function-card"&gt;
+                    &lt;div class="function-icon" style="background: linear-gradient(135deg, #3498db, #5dade2); color: white;"&gt;
+                        &lt;i class="fa fa-history"&gt;&lt;/i&gt;
+                    &lt;/div&gt;
+                    &lt;div class="function-name"&gt;浏览记录&lt;/div&gt;
+                &lt;/a&gt;
+                &lt;a href="favorites.html" class="function-card"&gt;
+                    &lt;div class="function-icon" style="background: linear-gradient(135deg, #e74c3c, #ec7063); color: white;"&gt;
+                        &lt;i class="fa fa-heart"&gt;&lt;/i&gt;
+                    &lt;/div&gt;
+                    &lt;div class="function-name"&gt;收藏记录&lt;/div&gt;
+                &lt;/a&gt;
+                &lt;a href="comments.html" class="function-card"&gt;
+                    &lt;div class="function-icon" style="background: linear-gradient(135deg, #9b59b6, #bb8fce); color: white;"&gt;
+                        &lt;i class="fa fa-comment"&gt;&lt;/i&gt;
+                    &lt;/div&gt;
+                    &lt;div class="function-name"&gt;评论记录&lt;/div&gt;
+                &lt;/a&gt;
+                &lt;a href="profile.html" class="function-card"&gt;
+                    &lt;div class="function-icon" style="background: linear-gradient(135deg, #f39c12, #f7dc6f); color: white;"&gt;
+                        &lt;i class="fa fa-user"&gt;&lt;/i&gt;
+                    &lt;/div&gt;
+                    &lt;div class="function-name"&gt;个人信息&lt;/div&gt;
+                &lt;/a&gt;
+                &lt;a href="password.html" class="function-card"&gt;
+                    &lt;div class="function-icon" style="background: linear-gradient(135deg, #1abc9c, #48c9b0); color: white;"&gt;
+                        &lt;i class="fa fa-key"&gt;&lt;/i&gt;
+                    &lt;/div&gt;
+                    &lt;div class="function-name"&gt;密码修改&lt;/div&gt;
+                &lt;/a&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+        
+        &lt;div class="orders-section"&gt;
+            &lt;div class="orders-header"&gt;
+                &lt;div class="section-title"&gt;
+                    &lt;i class="fa fa-list-alt" style="color: #ff6b35;"&gt;&lt;/i&gt;
+                    我的订单
+                &lt;/div&gt;
+                &lt;a href="order-list.html" class="view-all"&gt;
+                    查看全部 &lt;i class="fa fa-chevron-right"&gt;&lt;/i&gt;
+                &lt;/a&gt;
+            &lt;/div&gt;
+            &lt;div id="orders-list"&gt;&lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/main&gt;
+    
+    &lt;script&gt;renderFooter()&lt;/script&gt;
+    
+    &lt;script&gt;
+        const mockOrders = [
+            {
+                id: 'order_1',
+                orderNo: 'ORD202401151234001',
+                items: [
+                    { image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=100', name: '招牌红烧肉' },
+                    { image: 'https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=100', name: '糖醋里脊' },
+                    { image: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=100', name: '宫保鸡丁' }
+                ],
+                total: 128,
+                status: '已完成',
+                createTime: '2024-01-15 12:34:00'
+            },
+            {
+                id: 'order_2',
+                orderNo: 'ORD202401101845002',
+                items: [
+                    { image: 'https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=100', name: '番茄炒蛋' },
+                    { image: 'https://images.unsplash.com/photo-1466978913421-dad2ebd01d17?w=100', name: '紫菜蛋花汤' }
+                ],
+                total: 48,
+                status: '配送中',
+                createTime: '2024-01-10 18:45:00'
+            },
+            {
+                id: 'order_3',
+                orderNo: 'ORD202401051120003',
+                items: [
+                    { image: 'https://images.unsplash.com/photo-1447933601403-0c6688de566e?w=100', name: '麻婆豆腐' },
+                    { image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=100', name: '米饭' }
+                ],
+                total: 36,
+                status: '待确认',
+                createTime: '2024-01-05 11:20:00'
+            }
+        ];
+        
+        function renderOrders() {
+            const ordersList = document.getElementById('orders-list');
+            const orders = mockOrders;
+            
+            if (orders.length === 0) {
+                ordersList.innerHTML = `
+                    &lt;div class="empty-state"&gt;
+                        &lt;div class="empty-icon"&gt;&lt;i class="fa fa-shopping-bag"&gt;&lt;/i&gt;&lt;/div&gt;
+                        &lt;div class="empty-text"&gt;暂无订单记录&lt;/div&gt;
+                    &lt;/div&gt;
+                `;
+                return;
+            }
+            
+            const recentOrders = orders.slice(0, 3);
+            
+            ordersList.innerHTML = recentOrders.map(order =&gt; `
+                &lt;div class="order-card"&gt;
+                    &lt;div class="order-top"&gt;
+                        &lt;span class="order-no"&gt;订单号：${order.orderNo}&lt;/span&gt;
+                        &lt;span class="order-status"&gt;${order.status}&lt;/span&gt;
+                    &lt;/div&gt;
+                    &lt;div class="order-items"&gt;
+                        ${order.items.map(item =&gt; `
+                            &lt;img src="${item.image}" alt="${item.name}" class="order-item-img" title="${item.name}"&gt;
+                        `).join('')}
+                    &lt;/div&gt;
+                    &lt;div class="order-bottom"&gt;
+                        &lt;span class="order-time"&gt;${order.createTime}&lt;/span&gt;
+                        &lt;span class="order-total"&gt;¥${order.total.toFixed(2)}&lt;/span&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+            `).join('');
+        }
+        
+        function initPage() {
+            const user = getCurrentUser();
+            
+            document.getElementById('user-avatar').textContent = user.username.charAt(0).toUpperCase();
+            document.getElementById('user-name').textContent = user.username;
+            
+            const favorites = getFavorites();
+            const level = favorites.length &gt;= 10 ? 'VIP会员' : '普通会员';
+            document.getElementById('user-level').textContent = level;
+            
+            renderOrders();
+        }
+        
+        document.addEventListener('DOMContentLoaded', initPage);
+    &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;

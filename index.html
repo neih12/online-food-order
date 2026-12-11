@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>美味餐厅 - 首页</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="common.css">
+    <style>
+        .hero {
+            background: linear-gradient(135deg, #ff6b35 0%, #ff8c42 100%);
+            color: white;
+            padding: 100px 20px;
+            text-align: center;
+        }
+        
+        .hero h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+        
+        .hero p {
+            font-size: 18px;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+        
+        .section {
+            padding: 60px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .section-title {
+            font-size: 28px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 40px;
+            color: #333;
+        }
+        
+        .section-title span {
+            color: #ff6b35;
+        }
+        
+        .dish-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+        
+        .dish-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .dish-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+        }
+        
+        .dish-img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+        
+        .dish-info {
+            padding: 15px;
+        }
+        
+        .dish-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        .dish-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .dish-price {
+            font-size: 20px;
+            font-weight: 700;
+            color: #ff6b35;
+        }
+        
+        .dish-sales {
+            font-size: 13px;
+            color: #999;
+        }
+        
+        @media (max-width: 768px) {
+            .dish-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .hero h1 {
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <script src="common.js"></script>
+    <script>renderHeader('home');</script>
+    
+    <div class="hero">
+        <h1><i class="fa fa-utensils"></i> 美味餐厅</h1>
+        <p>用心烹饪每一道菜，为您带来舌尖上的美味体验</p>
+        <a href="dish-list.html" class="btn btn-primary">
+            <i class="fa fa-cutlery"></i> 开始点餐
+        </a>
+    </div>
+    
+    <div class="section">
+        <h2 class="section-title">热门<span>推荐</span></h2>
+        <div class="dish-grid">
+            <div class="dish-card" onclick="location.href='dish-detail.html?id=d1'">
+                <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400" alt="招牌红烧肉" class="dish-img">
+                <div class="dish-info">
+                    <div class="dish-name">招牌红烧肉</div>
+                    <div class="dish-meta">
+                        <span class="dish-price">¥58</span>
+                        <span class="dish-sales">月销2341份</span>
+                    </div>
+                </div>
+            </div>
+            <div class="dish-card" onclick="location.href='dish-detail.html?id=d2'">
+                <img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=400" alt="糖醋里脊" class="dish-img">
+                <div class="dish-info">
+                    <div class="dish-name">糖醋里脊</div>
+                    <div class="dish-meta">
+                        <span class="dish-price">¥48</span>
+                        <span class="dish-sales">月销1856份</span>
+                    </div>
+                </div>
+            </div>
+            <div class="dish-card" onclick="location.href='dish-detail.html?id=d3'">
+                <img src="https://images.unsplash.com/photo-1512058564366-18510be2db19?w=400" alt="宫保鸡丁" class="dish-img">
+                <div class="dish-info">
+                    <div class="dish-name">宫保鸡丁</div>
+                    <div class="dish-meta">
+                        <span class="dish-price">¥32</span>
+                        <span class="dish-sales">月销1654份</span>
+                    </div>
+                </div>
+            </div>
+            <div class="dish-card" onclick="location.href='dish-detail.html?id=d4'">
+                <img src="https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=400" alt="番茄炒蛋" class="dish-img">
+                <div class="dish-info">
+                    <div class="dish-name">番茄炒蛋</div>
+                    <div class="dish-meta">
+                        <span class="dish-price">¥28</span>
+                        <span class="dish-sales">月销1432份</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>renderFooter();</script>
+</body>
+</html>

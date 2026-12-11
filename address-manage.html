@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>地址管理 - 美味餐厅</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="common.css">
+    <style>
+        .address-page {
+            min-height: 100vh;
+            background: #f5f5f5;
+            padding: 30px 20px;
+            padding-bottom: 100px;
+        }
+        
+        .page-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .page-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .add-card {
+            background: white;
+            border: 2px dashed #ddd;
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+        
+        .add-card:hover {
+            border-color: #ff6b35;
+            background: rgba(255,107,53,0.05);
+        }
+        
+        .add-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #ff6b35;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            font-size: 24px;
+        }
+        
+        .address-card {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            position: relative;
+            transition: all 0.3s;
+        }
+        
+        .address-card:hover {
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+        }
+        
+        .address-card.default {
+            border: 2px solid #ff6b35;
+        }
+        
+        .default-tag {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #ff6b35;
+            color: white;
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 10px;
+        }
+        
+        .contact-info {
+            margin-bottom: 10px;
+        }
+        
+        .contact-name {
+            font-weight: 600;
+            margin-right: 10px;
+        }
+        
+        .contact-phone {
+            color: #666;
+        }
+        
+        .address-detail {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+        
+        .address-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        
+        .action-btn {
+            padding: 6px 14px;
+            border-radius: 15px;
+            font-size: 13px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .btn-edit {
+            background: #f0f0f0;
+            color: #666;
+        }
+        
+        .btn-edit:hover {
+            background: #e0e0e0;
+        }
+        
+        .btn-default {
+            background: #ff6b35;
+            color: white;
+        }
+        
+        .btn-default:hover {
+            background: #e55a2b;
+        }
+        
+        .btn-delete {
+            background: white;
+            color: #e74c3c;
+            border: 1px solid #e74c3c;
+        }
+        
+        .btn-delete:hover {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-overlay.show {
+            display: flex;
+        }
+        
+        .modal {
+            background: white;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 450px;
+            overflow: hidden;
+            animation: modalIn 0.3s ease;
+        }
+        
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            font-weight: 600;
+        }
+        
+        .modal-close {
+            cursor: pointer;
+            font-size: 24px;
+            color: #999;
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e8e8e8;
+            border-radius: 8px;
+            font-size: 14px;
+            box-sizing: border-box;
+            transition: all 0.3s;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #ff6b35;
+        }
+        
+        .form-input.error {
+            border-color: #e74c3c;
+        }
+        
+        .form-select-row {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .form-select {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e8e8e8;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .form-select:focus {
+            outline: none;
+            border-color: #ff6b35;
+        }
+        
+        .form-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+        
+        .form-checkbox input {
+            width: 18px;
+            height: 18px;
+            accent-color: #ff6b35;
+        }
+        
+        .error-text {
+            color: #e74c3c;
+            font-size: 12px;
+            margin-top: 6px;
+            display: none;
+        }
+        
+        .error-text.show {
+            display: block;
+        }
+        
+        .modal-footer {
+            padding: 15px 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        
+        .modal-btn {
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s;
+        }
+        
+        .modal-btn-cancel {
+            background: #f0f0f0;
+            color: #666;
+        }
+        
+        .modal-btn-cancel:hover {
+            background: #e0e0e0;
+        }
+        
+        .modal-btn-confirm {
+            background: #ff6b35;
+            color: white;
+        }
+        
+        .modal-btn-confirm:hover {
+            background: #e55a2b;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: 12px;
+        }
+        
+        .empty-icon {
+            font-size: 64px;
+            color: #ddd;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <script src="common.js"></script>
+    <script>if(!requireLogin()) {} else { renderHeader('user'); }</script>
+    
+    <main class="address-page">
+        <div class="page-container">
+            <h1 class="page-title"><i class="fa fa-map-marker" style="color:#ff6b35;margin-right:8px;"></i>地址管理</h1>
+            
+            <div class="add-card" onclick="openModal()">
+                <div class="add-icon"><i class="fa fa-plus"></i></div>
+                <div style="color:#666;">添加新地址</div>
+            </div>
+            
+            <div id="address-list"></div>
+        </div>
+        
+        <div class="modal-overlay" id="modal-overlay" onclick="closeModal()">
+            <div class="modal" onclick="event.stopPropagation()">
+                <div class="modal-header">
+                    <span id="modal-title">添加地址</span>
+                    <span class="modal-close" onclick="closeModal()">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">收货人 <span style="color:#ff6b35;">*</span></label>
+                        <input type="text" class="form-input" id="name" placeholder="请输入收货人姓名">
+                        <div class="error-text" id="nameError">请输入收货人姓名</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">手机号 <span style="color:#ff6b35;">*</span></label>
+                        <input type="text" class="form-input" id="phone" placeholder="请输入11位手机号" maxlength="11">
+                        <div class="error-text" id="phoneError">请输入有效的11位手机号</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">所在地区 <span style="color:#ff6b35;">*</span></label>
+                        <div class="form-select-row">
+                            <select class="form-select" id="province">
+                                <option value="">选择省</option>
+                                <option value="北京市">北京市</option>
+                                <option value="上海市">上海市</option>
+                                <option value="广东省">广东省</option>
+                                <option value="江苏省">江苏省</option>
+                                <option value="浙江省">浙江省</option>
+                            </select>
+                            <select class="form-select" id="city">
+                                <option value="">选择市</option>
+                            </select>
+                            <select class="form-select" id="district">
+                                <option value="">选择区</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">详细地址 <span style="color:#ff6b35;">*</span></label>
+                        <input type="text" class="form-input" id="detailAddress" placeholder="请输入街道、门牌号等详细信息">
+                        <div class="error-text" id="detailAddressError">请输入详细地址</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-checkbox">
+                            <input type="checkbox" id="isDefault">
+                            <span>设为默认地址</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="modal-btn modal-btn-cancel" onclick="closeModal()">取消</button>
+                    <button class="modal-btn modal-btn-confirm" onclick="saveAddress()">保存</button>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <script>renderFooter();</script>
+    
+    <script>
+        let editingId = null;
+        
+        const cityData = {
+            '北京市': { '市辖区': ['东城区', '西城区', '朝阳区', '海淀区', '丰台区', '石景山区'] },
+            '上海市': { '市辖区': ['黄浦区', '徐汇区', '长宁区', '静安区', '普陀区', '虹口区', '杨浦区', '浦东新区', '闵行区', '宝山区', '嘉定区', '金山区', '松江区', '青浦区', '奉贤区'] },
+            '广东省': { '广州市': ['天河区', '越秀区', '荔湾区', '海珠区', '白云区', '黄埔区', '番禺区', '花都区', '南沙区', '从化区', '增城区'], '深圳市': ['福田区', '罗湖区', '南山区', '宝安区', '龙岗区', '盐田区', '龙华区', '坪山区', '光明区'] },
+            '江苏省': { '南京市': ['玄武区', '秦淮区', '建邺区', '鼓楼区', '浦口区', '栖霞区', '雨花台区', '江宁区', '溧水区', '高淳区'], '苏州市': ['姑苏区', '虎丘区', '吴中区', '相城区', '吴江区', '苏州工业园区', '苏州高新区', '常熟市', '张家港市', '昆山市', '太仓市'] },
+            '浙江省': { '杭州市': ['上城区', '下城区', '江干区', '拱墅区', '西湖区', '滨江区', '余杭区', '萧山区', '富阳区', '临安区', '桐庐县', '淳安县', '建德市'], '宁波市': ['海曙区', '江北区', '北仑区', '镇海区', '鄞州区', '奉化区', '象山县', '宁海县', '余姚市', '慈溪市'] }
+        };
+        
+        function renderAddresses() {
+            let addresses = getUserAddresses();
+            
+            if (addresses.length === 0) {
+                document.getElementById('address-list').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon"><i class="fa fa-map-marker"></i></div>
+                        <p style="color:#999;">暂无收货地址</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            addresses.sort((a, b) => {
+                if (a.isDefault) return -1;
+                if (b.isDefault) return 1;
+                return new Date(b.createTime) - new Date(a.createTime);
+            });
+            
+            document.getElementById('address-list').innerHTML = addresses.map(addr => `
+                <div class="address-card ${addr.isDefault ? 'default' : ''}">
+                    ${addr.isDefault ? '<div class="default-tag">默认</div>' : ''}
+                    <div class="contact-info">
+                        <span class="contact-name">${addr.name}</span>
+                        <span class="contact-phone">${addr.phone}</span>
+                    </div>
+                    <div class="address-detail">
+                        <i class="fa fa-map-marker"></i> ${addr.province || ''}${addr.city || ''}${addr.district || ''}${addr.address}
+                    </div>
+                    <div class="address-actions">
+                        <button class="action-btn btn-edit" onclick="openModal('${addr.id}')">
+                            <i class="fa fa-edit"></i> 编辑
+                        </button>
+                        ${!addr.isDefault ? `
+                            <button class="action-btn btn-default" onclick="setDefault('${addr.id}')">
+                                <i class="fa fa-check"></i> 设为默认
+                            </button>
+                        ` : ''}
+                        <button class="action-btn btn-delete" onclick="deleteAddress('${addr.id}')">
+                            <i class="fa fa-trash"></i> 删除
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function openModal(id) {
+            editingId = id;
+            document.getElementById('modal-title').textContent = id ? '编辑地址' : '添加地址';
+            document.getElementById('modal-overlay').classList.add('show');
+            
+            document.getElementById('name').classList.remove('error');
+            document.getElementById('phone').classList.remove('error');
+            document.getElementById('detailAddress').classList.remove('error');
+            document.getElementById('nameError').classList.remove('show');
+            document.getElementById('phoneError').classList.remove('show');
+            document.getElementById('detailAddressError').classList.remove('show');
+            
+            if (id) {
+                const addr = getUserAddresses().find(a => a.id === id);
+                if (addr) {
+                    document.getElementById('name').value = addr.name;
+                    document.getElementById('phone').value = addr.phone.replace(/\*/g, '');
+                    document.getElementById('province').value = addr.province || '';
+                    updateCityOptions();
+                    document.getElementById('city').value = addr.city || '';
+                    updateDistrictOptions();
+                    document.getElementById('district').value = addr.district || '';
+                    document.getElementById('detailAddress').value = addr.address;
+                    document.getElementById('isDefault').checked = addr.isDefault;
+                }
+            } else {
+                document.getElementById('name').value = '';
+                document.getElementById('phone').value = '';
+                document.getElementById('province').value = '';
+                document.getElementById('city').value = '';
+                document.getElementById('district').value = '';
+                document.getElementById('detailAddress').value = '';
+                document.getElementById('isDefault').checked = false;
+            }
+        }
+        
+        function closeModal() {
+            document.getElementById('modal-overlay').classList.remove('show');
+            editingId = null;
+        }
+        
+        function updateCityOptions() {
+            const province = document.getElementById('province').value;
+            const citySelect = document.getElementById('city');
+            const districtSelect = document.getElementById('district');
+            
+            citySelect.innerHTML = '<option value="">选择市</option>';
+            districtSelect.innerHTML = '<option value="">选择区</option>';
+            
+            if (province && cityData[province]) {
+                Object.keys(cityData[province]).forEach(city => {
+                    citySelect.innerHTML += `<option value="${city}">${city}</option>`;
+                });
+            }
+        }
+        
+        function updateDistrictOptions() {
+            const province = document.getElementById('province').value;
+            const city = document.getElementById('city').value;
+            const districtSelect = document.getElementById('district');
+            
+            districtSelect.innerHTML = '<option value="">选择区</option>';
+            
+            if (province && city && cityData[province] && cityData[province][city]) {
+                cityData[province][city].forEach(district => {
+                    districtSelect.innerHTML += `<option value="${district}">${district}</option>`;
+                });
+            }
+        }
+        
+        function saveAddress() {
+            const name = document.getElementById('name').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const province = document.getElementById('province').value;
+            const city = document.getElementById('city').value;
+            const district = document.getElementById('district').value;
+            const detailAddress = document.getElementById('detailAddress').value.trim();
+            const isDefault = document.getElementById('isDefault').checked;
+            
+            let isValid = true;
+            
+            if (!name) {
+                document.getElementById('name').classList.add('error');
+                document.getElementById('nameError').classList.add('show');
+                isValid = false;
+            } else {
+                document.getElementById('name').classList.remove('error');
+                document.getElementById('nameError').classList.remove('show');
+            }
+            
+            if (!/^1[3-9]\d{9}$/.test(phone)) {
+                document.getElementById('phone').classList.add('error');
+                document.getElementById('phoneError').classList.add('show');
+                isValid = false;
+            } else {
+                document.getElementById('phone').classList.remove('error');
+                document.getElementById('phoneError').classList.remove('show');
+            }
+            
+            if (!detailAddress) {
+                document.getElementById('detailAddress').classList.add('error');
+                document.getElementById('detailAddressError').classList.add('show');
+                isValid = false;
+            } else {
+                document.getElementById('detailAddress').classList.remove('error');
+                document.getElementById('detailAddressError').classList.remove('show');
+            }
+            
+            if (!isValid) {
+                return;
+            }
+            
+            const addresses = getUserAddresses();
+            if (!editingId && addresses.length >= 10) {
+                showToast('最多只能保存10个地址', 'error');
+                return;
+            }
+            
+            const fullAddress = province + city + district + detailAddress;
+            const maskedPhone = phone.substring(0, 3) + '****' + phone.substring(7);
+            
+            const addressData = {
+                name,
+                phone: maskedPhone,
+                province,
+                city,
+                district,
+                address: detailAddress,
+                fullAddress: fullAddress,
+                isDefault
+            };
+            
+            if (editingId) {
+                updateAddress(editingId, addressData);
+                showToast('地址修改成功', 'success');
+            } else {
+                addAddress(addressData);
+                showToast('地址添加成功', 'success');
+            }
+            
+            renderAddresses();
+            closeModal();
+        }
+        
+        function setDefault(id) {
+            setDefaultAddress(id);
+            renderAddresses();
+            showToast('已设为默认地址', 'success');
+        }
+        
+        function deleteAddress(id) {
+            const addresses = getUserAddresses();
+            const addr = addresses.find(a => a.id === id);
+            
+            if (!addr) return;
+            
+            if (addr.isDefault && addresses.length > 1) {
+                showToast('请先设置其他地址为默认地址', 'error');
+                return;
+            }
+            
+            if (!confirm(`确定要删除 "${addr.name}" 的地址吗？`)) return;
+            
+            removeAddress(id);
+            renderAddresses();
+            showToast('地址已删除', 'success');
+        }
+        
+        document.getElementById('province').addEventListener('change', updateCityOptions);
+        document.getElementById('city').addEventListener('change', updateDistrictOptions);
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            initSampleAddress();
+            renderAddresses();
+        });
+    </script>
+</body>
+</html>

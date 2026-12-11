@@ -1,0 +1,188 @@
+
+&lt;!DOCTYPE html&gt;
+&lt;html lang="zh-CN"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;结算 - 美味餐厅&lt;/title&gt;
+    &lt;link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"&gt;
+    &lt;link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&amp;display=swap" rel="stylesheet"&gt;
+    &lt;link rel="stylesheet" href="../../css/style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;script src="../../js/data.js"&gt;&lt;/script&gt;
+    &lt;script src="../../js/utils.js"&gt;&lt;/script&gt;
+    &lt;script src="../../js/components.js"&gt;&lt;/script&gt;
+    
+    &lt;script&gt;
+        if (!requireLogin()) {
+            document.write('&lt;p style="text-align:center;padding:50px;"&gt;请先登录...&lt;/p&gt;');
+        } else {
+            renderHeader('cart');
+    &lt;/script&gt;
+    
+    &lt;main&gt;
+        &lt;div class="page-header"&gt;
+            &lt;div class="container"&gt;
+                &lt;h1&gt;结算&lt;/h1&gt;
+                &lt;p&gt;确认您的订单信息&lt;/p&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+        
+        &lt;section class="section"&gt;
+            &lt;div class="container"&gt;
+                &lt;div class="checkout-grid"&gt;
+                    &lt;div&gt;
+                        &lt;div class="card" style="padding: 30px; margin-bottom: 20px;"&gt;
+                            &lt;h3 style="margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between;"&gt;
+                                &lt;span&gt;&lt;i class="fa fa-map-marker" style="color: #ff6b35; margin-right: 8px;"&gt;&lt;/i&gt; 选择地址&lt;/span&gt;
+                                &lt;a href="../user/address-manage.html" class="btn btn-sm btn-outline"&gt;管理地址&lt;/a&gt;
+                            &lt;/h3&gt;
+                            &lt;div id="address-list"&gt;
+                            &lt;/div&gt;
+                        &lt;/div&gt;
+                        
+                        &lt;div class="card" style="padding: 30px;"&gt;
+                            &lt;h3 style="margin-bottom: 20px;"&gt;
+                                &lt;i class="fa fa-list" style="color: #ff6b35; margin-right: 8px;"&gt;&lt;/i&gt; 订单详情
+                            &lt;/h3&gt;
+                            &lt;div id="order-items"&gt;
+                            &lt;/div&gt;
+                        &lt;/div&gt;
+                    &lt;/div&gt;
+                    
+                    &lt;div&gt;
+                        &lt;div class="cart-summary"&gt;
+                            &lt;h3 style="margin-bottom: 20px; font-size: 20px;"&gt;订单摘要&lt;/h3&gt;
+                            &lt;div id="order-summary"&gt;
+                            &lt;/div&gt;
+                        &lt;/div&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/section&gt;
+    &lt;/main&gt;
+    
+    &lt;script&gt;renderFooter()&lt;/script&gt;
+    
+    &lt;script&gt;
+        let cart = [];
+        let addresses = [];
+        let selectedAddressId = null;
+        
+        function initPage() {
+            cart = getCart();
+            addresses = getAddresses();
+            
+            if (cart.length === 0) {
+                showToast('购物车是空的', 'error');
+                setTimeout(() =&gt; window.location.href = 'shopping-cart.html', 1500);
+                return;
+            }
+            
+            const defaultAddress = addresses.find(a =&gt; a.isDefault) || addresses[0];
+            selectedAddressId = defaultAddress ? defaultAddress.id : null;
+            
+            renderAddresses();
+            renderOrderItems();
+            renderOrderSummary();
+        }
+        
+        function renderAddresses() {
+            const container = document.getElementById('address-list');
+            
+            if (addresses.length === 0) {
+                container.innerHTML = `
+                    &lt;p style="text-align: center; color: #666; padding: 30px;"&gt;
+                        &lt;i class="fa fa-map-marker" style="font-size: 48px; color: #ddd; margin-bottom: 15px; display: block;"&gt;&lt;/i&gt;
+                        暂无收货地址
+                        &lt;br&gt;
+                        &lt;a href="../user/address-manage.html" class="btn btn-primary btn-sm" style="margin-top: 15px;"&gt;添加地址&lt;/a&gt;
+                    &lt;/p&gt;
+                `;
+                return;
+            }
+            
+            container.innerHTML = addresses.map(addr =&gt; `
+                &lt;div class="address-card ${addr.id === selectedAddressId ? 'selected' : ''} ${addr.isDefault ? 'default' : ''}"
+                     onclick="selectAddress('${addr.id}')"&gt;
+                    &lt;div class="address-name"&gt;
+                        &lt;span style="font-weight: 600;"&gt;${addr.name}&lt;/span&gt;
+                        &lt;span style="margin-left: 10px; color: #666;"&gt;${addr.phone}&lt;/span&gt;
+                        ${addr.isDefault ? '&lt;span style="background: #27ae60; color: white; padding: 2px 8px; border-radius: 4px; font-size: 12px; margin-left: 8px;"&gt;默认&lt;/span&gt;' : ''}
+                    &lt;/div&gt;
+                    &lt;div class="address-detail"&gt;
+                        ${addr.province}${addr.city}${addr.district}${addr.detail}
+                    &lt;/div&gt;
+                &lt;/div&gt;
+            `).join('');
+        }
+        
+        function selectAddress(id) {
+            selectedAddressId = id;
+            renderAddresses();
+        }
+        
+        function renderOrderItems() {
+            const container = document.getElementById('order-items');
+            container.innerHTML = cart.map(item =&gt; `
+                &lt;div style="display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid #eee;"&gt;
+                    &lt;div style="display: flex; align-items: center; gap: 15px;"&gt;
+                        &lt;img src="${item.image}" style="width: 60px; height: 60px; border-radius: 8px; object-fit: cover;"&gt;
+                        &lt;div&gt;
+                            &lt;div style="font-weight: 500;"&gt;${item.name}&lt;/div&gt;
+                            &lt;div style="color: #666; font-size: 14px;"&gt;x ${item.quantity}&lt;/div&gt;
+                        &lt;/div&gt;
+                    &lt;/div&gt;
+                    &lt;div style="color: #ff6b35; font-weight: 600;"&gt;¥${item.price * item.quantity}&lt;/div&gt;
+                &lt;/div&gt;
+            `).join('');
+        }
+        
+        function renderOrderSummary() {
+            const container = document.getElementById('order-summary');
+            const subtotal = getCartTotal();
+            const delivery = subtotal &gt;= 88 ? 0 : 10;
+            const total = subtotal + delivery;
+            
+            container.innerHTML = `
+                &lt;div class="summary-row"&gt;
+                    &lt;span&gt;商品金额&lt;/span&gt;
+                    &lt;span&gt;¥${subtotal}&lt;/span&gt;
+                &lt;/div&gt;
+                &lt;div class="summary-row"&gt;
+                    &lt;span&gt;配送费&lt;/span&gt;
+                    &lt;span&gt;${delivery === 0 ? '&lt;span style="color: #27ae60;"&gt;免配送费&lt;/span&gt;' : '¥' + delivery}&lt;/span&gt;
+                &lt;/div&gt;
+                &lt;div class="summary-row total"&gt;
+                    &lt;span&gt;应付金额&lt;/span&gt;
+                    &lt;span&gt;¥${total}&lt;/span&gt;
+                &lt;/div&gt;
+                &lt;button class="btn btn-primary btn-lg" style="width: 100%; margin-top: 20px;" onclick="submitOrder(${total})"&gt;
+                    提交订单
+                &lt;/button&gt;
+            `;
+        }
+        
+        function submitOrder(total) {
+            if (!selectedAddressId) {
+                showToast('请选择收货地址', 'error');
+                return;
+            }
+            
+            const address = addresses.find(a =&gt; a.id === selectedAddressId);
+            const order = createOrder(address, cart, total);
+            
+            if (order) {
+                showToast('订单提交成功！', 'success');
+                setTimeout(() =&gt; window.location.href = '../user/order-list.html', 1500);
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', initPage);
+    &lt;/script&gt;
+        }
+    &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+

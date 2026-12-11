@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>菜品大全 - 美味餐厅</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="common.css">
+    <!-- 菜品数据从 js/dishes-data.js 统一管理，图片文件需放在 assets/images/dishes/ 目录下 -->
+    <style>
+        .menu-page {
+            min-height: 100vh;
+            background: #f5f5f5;
+        }
+        
+        .menu-container {
+            display: flex;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            gap: 20px;
+        }
+        
+        .category-sidebar {
+            width: 200px;
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            height: fit-content;
+            position: sticky;
+            top: 80px;
+        }
+        
+        .category-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .category-item {
+            padding: 12px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 8px;
+            color: #666;
+        }
+        
+        .category-item:hover {
+            background: rgba(255,107,53,0.1);
+            color: #ff6b35;
+        }
+        
+        .category-item.active {
+            background: #ff6b35;
+            color: white;
+        }
+        
+        .dish-area {
+            flex: 1;
+        }
+        
+        .dish-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        
+        .dish-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .dish-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+        }
+        
+        .dish-img-container {
+            position: relative;
+            width: 100%;
+            height: 180px;
+        }
+        
+        .dish-img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+        
+        .dish-info {
+            padding: 15px;
+        }
+        
+        .dish-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .dish-desc {
+            font-size: 13px;
+            color: #999;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+        
+        .dish-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .dish-price {
+            font-size: 20px;
+            font-weight: 700;
+            color: #ff6b35;
+        }
+        
+        .dish-sales {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .dish-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .add-cart-btn {
+            flex: 1;
+            padding: 8px 16px;
+            background: #ff6b35;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .add-cart-btn:hover {
+            background: #e55a2b;
+        }
+        
+        .fav-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: #f5f5f5;
+            color: #999;
+        }
+        
+        .fav-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .fav-btn.active {
+            background: #ffe6e0;
+            color: #ff6b35;
+        }
+        
+        .img-placeholder {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 180px;
+            background: linear-gradient(135deg, #fff5e6, #ffe0b3);
+            font-size: 48px;
+        }
+        
+        .img-placeholder span {
+            font-size: 14px;
+            color: #666;
+            margin-top: 8px;
+        }
+        
+        .diagnose-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            z-index: 1000;
+            font-size: 12px;
+        }
+        
+        @media (max-width: 768px) {
+            .menu-container {
+                flex-direction: column;
+            }
+            
+            .category-sidebar {
+                width: 100%;
+                position: static;
+            }
+            
+            .dish-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <script src="common.js"></script>
+    <script src="js/dishes-data.js"></script>
+    <script>renderHeader('menu');</script>
+    
+    <main class="menu-page">
+        <div class="menu-container">
+            <div class="category-sidebar">
+                <div class="category-title"><i class="fa fa-th-large"></i> 分类</div>
+                <div class="category-item active" onclick="filterCategory('all')">全部菜品</div>
+                <div class="category-item" onclick="filterCategory('hot')">🔥 热销</div>
+                <div class="category-item" onclick="filterCategory('main')">🍚 主食</div>
+                <div class="category-item" onclick="filterCategory('snack')">🍟 小食</div>
+                <div class="category-item" onclick="filterCategory('drink')">🥤 饮品</div>
+            </div>
+            
+            <div class="dish-area">
+                <div class="dish-grid" id="dish-grid"></div>
+            </div>
+        </div>
+    </main>
+    
+    <button class="diagnose-btn" onclick="diagnoseImagePaths()">
+        🐞 诊断图片
+    </button>
+    
+    <script>renderFooter();</script>
+    
+    <script>
+        let currentCategory = 'all';
+        
+        function renderDishes(dishList) {
+            const grid = document.getElementById('dish-grid');
+            grid.innerHTML = dishList.map(dish => {
+                const isFav = isFavorite(dish.id);
+                const emoji = getCategoryEmoji(dish.categoryKey);
+                return `
+                <div class="dish-card" onclick="location.href='dish-detail.html?id=${dish.id}'">
+                    <div class="dish-img-container">
+                        <img src="${dish.imagePath}" alt="${dish.name}" class="dish-img" 
+                             data-fallback="${dish.fallbackImage}"
+                             data-dish-id="${dish.id}"
+                             onerror="handleImgError(this, '${dish.imagePath}', '${dish.name}', '${emoji}', '${dish.fallbackImage}')">
+                        <div class="img-placeholder" data-dish-id="${dish.id}">
+                            <span>${emoji}</span>
+                            <span>${dish.name}</span>
+                        </div>
+                    </div>
+                    <div class="dish-info">
+                        <div class="dish-name">${dish.name}</div>
+                        <div class="dish-desc">${dish.description}</div>
+                        <div class="dish-footer">
+                            <div>
+                                <div class="dish-price">¥${dish.price}</div>
+                                <div class="dish-sales">月销${dish.sales}份</div>
+                            </div>
+                            <div class="dish-actions">
+                                <button class="add-cart-btn" onclick="event.stopPropagation();addToCart('${dish.id}')">
+                                    <i class="fa fa-plus"></i> 加入
+                                </button>
+                                <button class="fav-btn ${isFav ? 'active' : ''}" onclick="event.stopPropagation();toggleFavorite('${dish.id}')">
+                                    <i class="fa ${isFav ? 'fa-heart' : 'fa-heart-o'}"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        function handleImgError(img, path, name, emoji, fallback) {
+            console.warn(`[图片加载失败] ${name}:`, path);
+            const dishId = img.dataset.dishId;
+            
+            // 先尝试备用图片
+            if (fallback && fallback !== path) {
+                console.log(`  尝试备用图片:`, fallback);
+                const backupImg = new Image();
+                backupImg.onload = function() {
+                    img.src = fallback;
+                    img.onerror = function() {
+                        showPlaceholder(img, name, emoji, dishId);
+                    };
+                };
+                backupImg.onerror = function() {
+                    showPlaceholder(img, name, emoji, dishId);
+                };
+                backupImg.src = fallback;
+            } else {
+                showPlaceholder(img, name, emoji, dishId);
+            }
+        }
+        
+        function showPlaceholder(img, name, emoji, dishId) {
+            img.style.display = 'none';
+            const placeholder = img.parentElement.querySelector('.img-placeholder');
+            if (placeholder) {
+                placeholder.style.display = 'flex';
+            }
+        }
+
+        function getCategoryEmoji(categoryKey) {
+            const emojis = {
+                'hot': '🔥',
+                'main': '🍚',
+                'snack': '🍟',
+                'drink': '🥤'
+            };
+            return emojis[categoryKey] || '🍽️';
+        }
+        
+        function filterCategory(category) {
+            currentCategory = category;
+            document.querySelectorAll('.category-item').forEach(item => {
+                item.classList.toggle('active', item.textContent.includes({
+                    'all': '全部',
+                    'hot': '热销',
+                    'main': '主食',
+                    'snack': '小食',
+                    'drink': '饮品'
+                }[category]));
+            });
+            
+            const filtered = getDishesByCategory(category);
+            renderDishes(filtered);
+        }
+        
+        function addToCart(id) {
+            const dish = getDishById(id);
+            let cart = getData('cart', []);
+            const existing = cart.find(item => item.id === id);
+            
+            if (existing) {
+                existing.quantity++;
+            } else {
+                cart.push({ id: dish.id, name: dish.name, price: dish.price, quantity: 1, image: dish.imagePath });
+            }
+            
+            setData('cart', cart);
+            showToast(`${dish.name} 已加入购物车`, 'success');
+            updateCartBadge();
+        }
+        
+        function toggleFavorite(id) {
+            const dish = getDishById(id);
+            if (isFavorite(id)) {
+                removeFavorite(id);
+            } else {
+                addFavorite({
+                    dishId: dish.id,
+                    dishName: dish.name,
+                    dishPrice: dish.price,
+                    dishImage: dish.imagePath,
+                    dishSales: dish.sales
+                });
+            }
+            renderDishes(getDishesByCategory(currentCategory));
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('========== 菜品页面初始化 ==========');
+            console.log('页面加载中...');
+            renderDishes(getAllDishes());
+            console.log('页面渲染完成');
+            console.log('点击右下角的「诊断图片」按钮检查图片加载');
+            console.log('====================================\n');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>确认订单 - 美味餐厅</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="common.css">
+    <style>
+        .confirm-page {
+            min-height: 100vh;
+            background: #f5f5f5;
+            padding-bottom: 100px;
+        }
+        
+        .confirm-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .page-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .address-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .address-card:hover {
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+        }
+        
+        .address-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .contact-info {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .contact-name {
+            font-weight: 600;
+            font-size: 16px;
+        }
+        
+        .contact-phone {
+            color: #666;
+        }
+        
+        .default-tag {
+            background: #ff6b35;
+            color: white;
+            font-size: 12px;
+            padding: 3px 10px;
+            border-radius: 10px;
+        }
+        
+        .address-detail {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .address-arrow {
+            color: #ccc;
+            font-size: 18px;
+        }
+        
+        .no-address {
+            text-align: center;
+            padding: 40px;
+            background: white;
+            border-radius: 12px;
+            border: 2px dashed #ddd;
+        }
+        
+        .no-address-icon {
+            font-size: 50px;
+            color: #ddd;
+            margin-bottom: 15px;
+        }
+        
+        .no-address-text {
+            color: #999;
+            margin-bottom: 15px;
+        }
+        
+        .add-address-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 24px;
+            background: #ff6b35;
+            color: white;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin: 20px 0 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .cart-items {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        
+        .cart-item {
+            display: flex;
+            gap: 15px;
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+        
+        .item-img {
+            width: 70px;
+            height: 70px;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+        
+        .item-content {
+            flex: 1;
+        }
+        
+        .item-name {
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        
+        .item-details {
+            margin-bottom: 8px;
+        }
+        
+        .detail-tag {
+            display: inline-block;
+            padding: 3px 8px;
+            background: #f5f5f5;
+            color: #666;
+            border-radius: 10px;
+            font-size: 12px;
+            margin-right: 6px;
+        }
+        
+        .detail-tag.remark {
+            background: #fff5e6;
+            color: #ff6b35;
+        }
+        
+        .item-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .item-price {
+            color: #ff6b35;
+            font-weight: 600;
+        }
+        
+        .item-qty {
+            color: #999;
+            font-size: 13px;
+        }
+        
+        .order-summary {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .summary-row:last-child {
+            margin-bottom: 0;
+        }
+        
+        .summary-row.total {
+            font-size: 20px;
+            font-weight: 700;
+            color: #ff6b35;
+            padding-top: 12px;
+            border-top: 2px solid #f0f0f0;
+            margin-top: 12px;
+        }
+        
+        .submit-btn {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            padding: 15px 20px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            z-index: 100;
+        }
+        
+        .submit-btn-inner {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .total-amount {
+            font-size: 24px;
+            font-weight: 700;
+            color: #ff6b35;
+        }
+        
+        .submit-order-btn {
+            padding: 14px 40px;
+            background: linear-gradient(135deg, #ff6b35, #ff8c42);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .submit-order-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255,140,0,0.4);
+        }
+        
+        .submit-order-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .empty-tip {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: 12px;
+        }
+        
+        .empty-icon {
+            font-size: 64px;
+            color: #ddd;
+            margin-bottom: 15px;
+        }
+        
+        .empty-text {
+            color: #999;
+            margin-bottom: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .submit-btn-inner {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .submit-order-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <script src="common.js"></script>
+    <script>renderHeader('cart');</script>
+    
+    <main class="confirm-page">
+        <div class="confirm-container">
+            <h1 class="page-title"><i class="fa fa-check-circle" style="color:#ff6b35;margin-right:8px;"></i>确认订单</h1>
+            
+            <div id="address-section"></div>
+            
+            <div class="section-title">
+                <i class="fa fa-list-alt" style="color:#ff6b35;"></i>
+                商品清单
+            </div>
+            <div id="cart-items" class="cart-items"></div>
+            
+            <div class="order-summary">
+                <div class="summary-row">
+                    <span>商品总价</span>
+                    <span id="goods-total">¥0</span>
+                </div>
+                <div class="summary-row">
+                    <span>配送费</span>
+                    <span id="delivery-fee">¥5</span>
+                </div>
+                <div class="summary-row">
+                    <span>优惠券</span>
+                    <span style="color:#27ae60;">暂无可用</span>
+                </div>
+                <div class="summary-row total">
+                    <span>实付金额</span>
+                    <span id="final-total">¥0</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="submit-btn">
+            <div class="submit-btn-inner">
+                <div class="total-amount">
+                    合计：<span id="submit-total">¥0</span>
+                </div>
+                <button class="submit-order-btn" id="submit-btn" onclick="submitOrder()">
+                    <i class="fa fa-check"></i> 提交订单
+                </button>
+            </div>
+        </div>
+    </main>
+    
+    <script>renderFooter();</script>
+    
+    <script>
+        let currentAddress = null;
+        const DELIVERY_FEE = 5;
+        const FREE_DELIVERY_THRESHOLD = 30;
+        
+        function loadAddresses() {
+            const addresses = getData('addresses', []);
+            const user = getCurrentUser();
+            
+            if (user) {
+                const userAddresses = addresses.filter(a => a.userId === user.id);
+                currentAddress = userAddresses.find(a => a.isDefault) || userAddresses[0] || null;
+            } else {
+                currentAddress = addresses.find(a => a.isDefault) || addresses[0] || null;
+            }
+            
+            renderAddress();
+        }
+        
+        function renderAddress() {
+            const container = document.getElementById('address-section');
+            
+            if (!currentAddress) {
+                container.innerHTML = `
+                    <div class="no-address">
+                        <div class="no-address-icon"><i class="fa fa-map-marker"></i></div>
+                        <div class="no-address-text">暂无收货地址</div>
+                        <a href="address-manage.html" class="add-address-btn">
+                            <i class="fa fa-plus"></i> 添加收货地址
+                        </a>
+                    </div>
+                `;
+                document.getElementById('submit-btn').disabled = true;
+                return;
+            }
+            
+            document.getElementById('submit-btn').disabled = false;
+            
+            container.innerHTML = `
+                <div class="address-card" onclick="location.href='address-manage.html'">
+                    <div class="address-header">
+                        <div class="contact-info">
+                            <span class="contact-name">${currentAddress.name}</span>
+                            <span class="contact-phone">${currentAddress.phone}</span>
+                            ${currentAddress.isDefault ? '<span class="default-tag">默认</span>' : ''}
+                        </div>
+                        <i class="fa fa-chevron-right address-arrow"></i>
+                    </div>
+                    <div class="address-detail">
+                        <i class="fa fa-map-marker"></i> ${currentAddress.address}
+                    </div>
+                </div>
+            `;
+        }
+        
+        function renderCartItems() {
+            const cart = getData('cart', []);
+            const container = document.getElementById('cart-items');
+            
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-tip">
+                        <div class="empty-icon"><i class="fa fa-shopping-cart"></i></div>
+                        <div class="empty-text">购物车是空的</div>
+                        <a href="dish-list.html" class="add-address-btn" style="background:#666;">
+                            <i class="fa fa-cutlery"></i> 去点餐
+                        </a>
+                    </div>
+                `;
+                document.getElementById('submit-btn').disabled = true;
+                return;
+            }
+            
+            container.innerHTML = cart.map(item => `
+                <div class="cart-item">
+                    <img src="${item.image}" class="item-img">
+                    <div class="item-content">
+                        <div class="item-name">${item.name}</div>
+                        <div class="item-details">
+                            ${item.flavor ? `<span class="detail-tag">${item.flavor}</span>` : ''}
+                            ${item.remark ? `<span class="detail-tag remark"><i class="fa fa-sticky-note"></i> ${item.remark}</span>` : ''}
+                        </div>
+                        <div class="item-footer">
+                            <div class="item-price">¥${item.price}</div>
+                            <div class="item-qty">x${item.quantity}</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            calculateTotal();
+        }
+        
+        function calculateTotal() {
+            const cart = getData('cart', []);
+            const goodsTotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+            const deliveryFee = goodsTotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_FEE;
+            const finalTotal = goodsTotal + deliveryFee;
+            
+            document.getElementById('goods-total').textContent = '¥' + goodsTotal.toFixed(2);
+            document.getElementById('delivery-fee').textContent = deliveryFee === 0 ? '免配送费' : '¥' + deliveryFee;
+            document.getElementById('final-total').textContent = '¥' + finalTotal.toFixed(2);
+            document.getElementById('submit-total').textContent = '¥' + finalTotal.toFixed(2);
+        }
+        
+        function submitOrder() {
+            const cart = getData('cart', []);
+            
+            if (cart.length === 0) {
+                showToast('购物车是空的', 'error');
+                return;
+            }
+            
+            if (!currentAddress) {
+                showToast('请先添加收货地址', 'error');
+                setTimeout(() => {
+                    location.href = 'address-manage.html';
+                }, 1500);
+                return;
+            }
+            
+            const goodsTotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+            const deliveryFee = goodsTotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_FEE;
+            const finalTotal = goodsTotal + deliveryFee;
+            
+            const order = {
+                id: 'ORD' + Date.now(),
+                orderNo: generateOrderNo(),
+                address: {
+                    name: currentAddress.name,
+                    phone: currentAddress.phone,
+                    address: currentAddress.address
+                },
+                items: cart.map(item => ({
+                    id: item.id,
+                    name: item.name,
+                    price: item.price,
+                    quantity: item.quantity,
+                    flavor: item.flavor || '',
+                    remark: item.remark || '',
+                    image: item.image
+                })),
+                goodsTotal: goodsTotal,
+                deliveryFee: deliveryFee,
+                total: finalTotal,
+                status: 'pending',
+                createTime: new Date().toISOString(),
+                payDeadline: new Date(Date.now() + 15 * 60 * 1000).toISOString()
+            };
+            
+            let orders = getData('orders', []);
+            orders.unshift(order);
+            setData('orders', orders);
+            
+            setData('currentOrder', order);
+            
+            setData('cart', []);
+            updateCartBadge();
+            
+            showToast('订单提交成功！', 'success');
+            
+            setTimeout(() => {
+                location.href = 'payment.html';
+            }, 1000);
+        }
+        
+        function generateOrderNo() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const random = String(Math.floor(Math.random() * 10000)).padStart(4, '0');
+            return `ORD${year}${month}${day}${random}`;
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAddresses();
+            renderCartItems();
+        });
+    </script>
+</body>
+</html>

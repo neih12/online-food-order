@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>订单支付 - 美味餐厅</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="common.css">
+    <style>
+        .payment-page {
+            min-height: 100vh;
+            background: #f5f5f5;
+            padding-bottom: 120px;
+        }
+        
+        .payment-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .page-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .order-no-display {
+            background: white;
+            border-radius: 12px;
+            padding: 15px 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        
+        .order-no-label {
+            color: #999;
+            font-size: 14px;
+        }
+        
+        .order-no-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .countdown-card {
+            background: linear-gradient(135deg, #ff6b35 0%, #ff8c42 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 20px rgba(255,107,53,0.3);
+        }
+        
+        .countdown-title {
+            font-size: 14px;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+        
+        .countdown-time {
+            font-size: 36px;
+            font-weight: 700;
+            font-family: Arial, sans-serif;
+        }
+        
+        .countdown-expired {
+            background: #e0e0e0;
+            color: #999;
+        }
+        
+        .countdown-expired .countdown-time {
+            font-size: 18px;
+        }
+        
+        .order-info {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        
+        .info-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .info-title i {
+            color: #ff6b35;
+        }
+        
+        .address-box {
+            padding: 15px;
+            background: #fafafa;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .address-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .address-detail {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        .goods-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .goods-item {
+            display: flex;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .goods-item:last-child {
+            border-bottom: none;
+        }
+        
+        .goods-img {
+            width: 60px;
+            height: 60px;
+            border-radius: 6px;
+            object-fit: cover;
+        }
+        
+        .goods-info {
+            flex: 1;
+        }
+        
+        .goods-name {
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+        
+        .goods-details {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 5px;
+        }
+        
+        .item-detail-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            background: #fff5f0;
+            color: #ff6b35;
+            border-radius: 10px;
+            font-size: 11px;
+            margin-right: 5px;
+            margin-bottom: 3px;
+        }
+        
+        .goods-price-row {
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .goods-price {
+            color: #ff6b35;
+            font-weight: 600;
+        }
+        
+        .goods-qty {
+            color: #999;
+        }
+        
+        .payment-methods {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 15px;
+        }
+        
+        .payment-title {
+            padding: 15px 20px;
+            font-size: 16px;
+            font-weight: 600;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .payment-option {
+            display: flex;
+            align-items: center;
+            padding: 18px 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .payment-option:last-child {
+            border-bottom: none;
+        }
+        
+        .payment-option:hover {
+            background: #fafafa;
+        }
+        
+        .payment-option.selected {
+            background: #fff5f0;
+        }
+        
+        .payment-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 20px;
+            color: white;
+        }
+        
+        .payment-icon.wechat {
+            background: #07C160;
+        }
+        
+        .payment-icon.alipay {
+            background: #1677FF;
+        }
+        
+        .payment-icon.bank {
+            background: #FF6B35;
+        }
+        
+        .payment-content {
+            flex: 1;
+        }
+        
+        .payment-name {
+            font-weight: 500;
+            margin-bottom: 3px;
+        }
+        
+        .payment-desc {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .payment-radio {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        
+        .payment-option.selected .payment-radio {
+            border-color: #ff6b35;
+            background: #ff6b35;
+        }
+        
+        .payment-option.selected .payment-radio::after {
+            content: '✓';
+            color: white;
+            font-size: 12px;
+        }
+        
+        .amount-section {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 15px;
+        }
+        
+        .amount-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .amount-row:last-child {
+            margin-bottom: 0;
+        }
+        
+        .amount-row.total {
+            font-size: 24px;
+            font-weight: 700;
+            color: #ff6b35;
+            padding-top: 12px;
+            border-top: 2px solid #f0f0f0;
+            margin-top: 12px;
+        }
+        
+        .pay-btn {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            padding: 15px 20px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            z-index: 100;
+        }
+        
+        .pay-btn-inner {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .confirm-pay-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #ff6b35, #ff8c42);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .confirm-pay-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255,140,0,0.4);
+        }
+        
+        .confirm-pay-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            background: #ccc;
+        }
+        
+        .cancel-btn {
+            display: block;
+            width: 100%;
+            margin-top: 12px;
+            padding: 12px;
+            background: white;
+            color: #666;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            font-size: 15px;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        
+        .cancel-btn:hover {
+            background: #f5f5f5;
+        }
+        
+        .success-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .success-modal.show {
+            display: flex;
+        }
+        
+        .success-content {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            text-align: center;
+            max-width: 320px;
+            width: 90%;
+            animation: modalIn 0.3s ease;
+        }
+        
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 40px;
+            color: white;
+        }
+        
+        .success-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .success-text {
+            color: #666;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+        
+        .success-btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #ff6b35, #ff8c42);
+            color: white;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .success-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255,140,0,0.4);
+        }
+        
+        .no-order {
+            text-align: center;
+            padding: 80px 20px;
+            background: white;
+            border-radius: 12px;
+        }
+        
+        .no-order-icon {
+            font-size: 80px;
+            color: #ddd;
+            margin-bottom: 20px;
+        }
+        
+        .no-order-text {
+            color: #999;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <script src="common.js"></script>
+    <script>renderHeader('cart');</script>
+    
+    <main class="payment-page">
+        <div class="payment-container">
+            <h1 class="page-title"><i class="fa fa-credit-card" style="color:#ff6b35;margin-right:8px;"></i>订单支付</h1>
+            
+            <div id="order-no-display"></div>
+            
+            <div id="countdown-card" class="countdown-card">
+                <div class="countdown-title">请在以下时间内完成支付</div>
+                <div class="countdown-time" id="countdown-time">15:00</div>
+            </div>
+            
+            <div id="order-content"></div>
+        </div>
+        
+        <div class="pay-btn">
+            <div class="pay-btn-inner">
+                <button class="confirm-pay-btn" id="pay-btn" onclick="confirmPayment()">
+                    <i class="fa fa-check"></i> 确认支付 ¥<span id="pay-amount">0</span>
+                </button>
+                <a href="order-list.html" class="cancel-btn">
+                    <i class="fa fa-arrow-left"></i> 取消支付
+                </a>
+            </div>
+        </div>
+        
+        <div class="success-modal" id="success-modal">
+            <div class="success-content">
+                <div class="success-icon">
+                    <i class="fa fa-check"></i>
+                </div>
+                <div class="success-title">支付成功！</div>
+                <div class="success-text">
+                    您的订单已支付成功<br>
+                    我们将尽快为您准备美食
+                </div>
+                <a href="order-list.html" class="success-btn">
+                    查看订单
+                </a>
+            </div>
+        </div>
+    </main>
+    
+    <script>renderFooter();</script>
+    
+    <script>
+        let currentOrder = null;
+        let selectedPayment = 'wechat';
+        let countdownInterval = null;
+        let remainingTime = 15 * 60;
+        let isPaid = false; // 是否已支付，防止重复点击
+        
+        function loadOrder() {
+            currentOrder = getData('currentOrder');
+            
+            if (!currentOrder) {
+                document.getElementById('order-content').innerHTML = `
+                    <div class="no-order">
+                        <div class="no-order-icon"><i class="fa fa-file-text"></i></div>
+                        <div class="no-order-text">订单信息错误，请返回重试</div>
+                        <a href="order-list.html" class="success-btn" style="display:inline-block;">
+                            返回订单列表
+                        </a>
+                    </div>
+                `;
+                document.getElementById('pay-btn').disabled = true;
+                return;
+            }
+
+            // 检查订单信息完整性
+            if (!currentOrder.orderNo || !currentOrder.address || !currentOrder.items || !currentOrder.total) {
+                document.getElementById('order-content').innerHTML = `
+                    <div class="no-order">
+                        <div class="no-order-icon"><i class="fa fa-exclamation-circle"></i></div>
+                        <div class="no-order-text">订单信息错误，请返回重试</div>
+                        <a href="order-list.html" class="success-btn" style="display:inline-block;">
+                            返回订单列表
+                        </a>
+                    </div>
+                `;
+                document.getElementById('pay-btn').disabled = true;
+                return;
+            }
+
+            // 检查订单是否已过期
+            if (currentOrder.payDeadline) {
+                const now = Date.now();
+                const deadline = new Date(currentOrder.payDeadline).getTime();
+                if (now > deadline) {
+                    document.getElementById('order-content').innerHTML = `
+                        <div class="no-order">
+                            <div class="no-order-icon"><i class="fa fa-clock"></i></div>
+                            <div class="no-order-text">订单已过期，请重新下单</div>
+                            <a href="dish-list.html" class="success-btn" style="display:inline-block;">
+                                去点餐
+                            </a>
+                        </div>
+                    `;
+                    document.getElementById('pay-btn').disabled = true;
+                    document.getElementById('countdown-card').classList.add('countdown-expired');
+                    document.getElementById('countdown-time').textContent = '已过期';
+                    return;
+                }
+            }
+
+            // 显示订单号
+            document.getElementById('order-no-display').innerHTML = `
+                <div class="order-no-display">
+                    <div class="order-no-label">订单号</div>
+                    <div class="order-no-value">${currentOrder.orderNo}</div>
+                </div>
+            `;
+            
+            document.getElementById('pay-amount').textContent = currentOrder.total.toFixed(2);
+            
+            renderOrderInfo();
+            startCountdown();
+        }
+        
+        function renderOrderInfo() {
+            const container = document.getElementById('order-content');
+            
+            container.innerHTML = `
+                <div class="order-info">
+                    <div class="info-title">
+                        <i class="fa fa-map-marker"></i>
+                        收货地址
+                    </div>
+                    <div class="address-box">
+                        <div class="address-name">${currentOrder.address.name} ${currentOrder.address.phone}</div>
+                        <div class="address-detail">${currentOrder.address.address}</div>
+                    </div>
+                </div>
+                
+                <div class="order-info">
+                    <div class="info-title">
+                        <i class="fa fa-list-alt"></i>
+                        订单商品
+                    </div>
+                    <div class="goods-list">
+                        ${currentOrder.items.map(item => `
+                            <div class="goods-item">
+                                <img src="${item.image}" class="goods-img">
+                                <div class="goods-info">
+                                    <div class="goods-name">${item.name}</div>
+                                    <div>
+                                        ${item.flavor ? `<span class="item-detail-tag">${item.flavor}</span>` : ''}
+                                        ${item.remark ? `<span class="item-detail-tag">${item.remark}</span>` : ''}
+                                    </div>
+                                    <div class="goods-price-row">
+                                        <span class="goods-price">¥${item.price}</span>
+                                        <span class="goods-qty">x${item.quantity}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                
+                <div class="payment-methods">
+                    <div class="payment-title">选择支付方式</div>
+                    <div class="payment-option selected" onclick="selectPayment('wechat', this)">
+                        <div class="payment-icon wechat">
+                            <i class="fa fa-wechat"></i>
+                        </div>
+                        <div class="payment-content">
+                            <div class="payment-name">微信支付</div>
+                            <div class="payment-desc">推荐使用微信支付</div>
+                        </div>
+                        <div class="payment-radio"></div>
+                    </div>
+                    <div class="payment-option" onclick="selectPayment('alipay', this)">
+                        <div class="payment-icon alipay">
+                            <i class="fa fa-alipay"></i>
+                        </div>
+                        <div class="payment-content">
+                            <div class="payment-name">支付宝</div>
+                            <div class="payment-desc">支付宝安全支付</div>
+                        </div>
+                        <div class="payment-radio"></div>
+                    </div>
+                    <div class="payment-option" onclick="selectPayment('bank', this)">
+                        <div class="payment-icon bank">
+                            <i class="fa fa-credit-card"></i>
+                        </div>
+                        <div class="payment-content">
+                            <div class="payment-name">银行卡支付</div>
+                            <div class="payment-desc">支持各大银行借记卡</div>
+                        </div>
+                        <div class="payment-radio"></div>
+                    </div>
+                </div>
+                
+                <div class="amount-section">
+                    <div class="amount-row">
+                        <span>商品总价</span>
+                        <span>¥${currentOrder.goodsTotal.toFixed(2)}</span>
+                    </div>
+                    <div class="amount-row">
+                        <span>配送费</span>
+                        <span>${currentOrder.deliveryFee === 0 ? '免配送费' : '¥' + currentOrder.deliveryFee.toFixed(2)}</span>
+                    </div>
+                    <div class="amount-row total">
+                        <span>应付金额</span>
+                        <span>¥${currentOrder.total.toFixed(2)}</span>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function selectPayment(method, element) {
+            selectedPayment = method;
+            document.querySelectorAll('.payment-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            element.classList.add('selected');
+        }
+        
+        function startCountdown() {
+            if (currentOrder && currentOrder.payDeadline) {
+                const deadline = new Date(currentOrder.payDeadline).getTime();
+                
+                function updateCountdown() {
+                    const now = Date.now();
+                    const diff = deadline - now;
+                    
+                    if (diff <= 0) {
+                        clearInterval(countdownInterval);
+                        document.getElementById('countdown-time').textContent = '已过期';
+                        document.getElementById('countdown-card').classList.add('countdown-expired');
+                        document.getElementById('pay-btn').disabled = true;
+                        return;
+                    }
+                    
+                    remainingTime = Math.floor(diff / 1000);
+                    const minutes = Math.floor(remainingTime / 60);
+                    const seconds = remainingTime % 60;
+                    
+                    document.getElementById('countdown-time').textContent = 
+                        `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                    
+                    if (remainingTime <= 60) {
+                        document.getElementById('countdown-card').style.background = 'linear-gradient(135deg, #e74c3c, #c0392b)';
+                    }
+                }
+                
+                updateCountdown();
+                countdownInterval = setInterval(updateCountdown, 1000);
+            } else {
+                // 如果没有设置过期时间，设置15分钟倒计时
+                const deadline = Date.now() + 15 * 60 * 1000;
+                
+                function updateCountdown() {
+                    const now = Date.now();
+                    const diff = deadline - now;
+                    
+                    if (diff <= 0) {
+                        clearInterval(countdownInterval);
+                        document.getElementById('countdown-time').textContent = '已过期';
+                        document.getElementById('countdown-card').classList.add('countdown-expired');
+                        document.getElementById('pay-btn').disabled = true;
+                        return;
+                    }
+                    
+                    remainingTime = Math.floor(diff / 1000);
+                    const minutes = Math.floor(remainingTime / 60);
+                    const seconds = remainingTime % 60;
+                    
+                    document.getElementById('countdown-time').textContent = 
+                        `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                    
+                    if (remainingTime <= 60) {
+                        document.getElementById('countdown-card').style.background = 'linear-gradient(135deg, #e74c3c, #c0392b)';
+                    }
+                }
+                
+                updateCountdown();
+                countdownInterval = setInterval(updateCountdown, 1000);
+            }
+        }
+        
+        function confirmPayment() {
+            // 防止重复点击
+            if (isPaid) {
+                showToast('请勿重复支付', 'info');
+                return;
+            }
+
+            if (!currentOrder) {
+                showToast('订单不存在', 'error');
+                return;
+            }
+            
+            if (remainingTime <= 0) {
+                showToast('订单已过期，请重新下单', 'error');
+                return;
+            }
+            
+            // 标记为已支付中
+            isPaid = true;
+            document.getElementById('pay-btn').disabled = true;
+            document.getElementById('pay-btn').innerHTML = '<i class="fa fa-spinner fa-spin"></i> 处理中...';
+            
+            // 模拟支付延迟
+            setTimeout(() => {
+                let orders = getData('orders', []);
+                const orderIndex = orders.findIndex(o => o.id === currentOrder.id);
+                
+                if (orderIndex !== -1) {
+                    orders[orderIndex].status = 'delivery'; // 更新为待配送
+                    orders[orderIndex].payTime = new Date().toISOString();
+                    orders[orderIndex].paymentMethod = selectedPayment;
+                    setData('orders', orders);
+                }
+                
+                clearInterval(countdownInterval);
+                
+                // 显示成功弹窗
+                document.getElementById('success-modal').classList.add('show');
+                
+                // 清除当前订单
+                removeData('currentOrder');
+                
+            }, 800);
+        }
+        
+        document.addEventListener('DOMContentLoaded', loadOrder);
+    </script>
+</body>
+</html>

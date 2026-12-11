@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>会员中心 - 美味餐厅</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="common.css">
+    <style>
+        .member-page {
+            min-height: 100vh;
+            background: #f5f5f5;
+        }
+        
+        .user-header {
+            background: linear-gradient(135deg, #ff6b35 0%, #ff8c42 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+        
+        .user-header .user-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: #ff6b35;
+            font-weight: 700;
+            margin: 0 auto 15px;
+        }
+        
+        .user-name {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        
+        .user-level {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(255,255,255,0.3);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+        
+        .function-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            max-width: 800px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        
+        .function-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px 15px;
+            text-align: center;
+            text-decoration: none;
+            color: inherit;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+        }
+        
+        .function-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+        }
+        
+        .function-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            font-size: 24px;
+            color: white;
+        }
+        
+        .function-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .orders-section {
+            max-width: 800px;
+            margin: 0 auto 40px;
+            padding: 0 20px;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .order-card {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        
+        .order-top {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .order-no {
+            color: #999;
+        }
+        
+        .order-status {
+            color: #ff6b35;
+            font-weight: 600;
+        }
+        
+        .order-items {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            margin-bottom: 10px;
+        }
+        
+        .order-item-img {
+            width: 50px;
+            height: 50px;
+            border-radius: 6px;
+            object-fit: cover;
+        }
+        
+        .order-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+        }
+        
+        .order-time {
+            color: #999;
+        }
+        
+        .order-total {
+            color: #ff6b35;
+            font-weight: 700;
+            font-size: 16px;
+        }
+        
+        @media (max-width: 768px) {
+            .function-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <script src="common.js"></script>
+    <script>if(!requireLogin()) {} else { renderHeader('user'); }</script>
+    
+    <main class="member-page">
+        <div class="user-header">
+            <div class="user-avatar" id="user-avatar">U</div>
+            <div class="user-name" id="user-name">用户</div>
+            <div class="user-level">
+                <i class="fa fa-crown"></i>
+                <span id="user-level">普通会员</span>
+            </div>
+        </div>
+        
+        <div class="function-grid">
+            <a href="order-list.html" class="function-card">
+                <div class="function-icon" style="background: linear-gradient(135deg, #ff6b35, #ff8c42);">
+                    <i class="fa fa-shopping-bag"></i>
+                </div>
+                <div class="function-name">我的订单</div>
+            </a>
+            <a href="address-manage.html" class="function-card">
+                <div class="function-icon" style="background: linear-gradient(135deg, #27ae60, #2ecc71);">
+                    <i class="fa fa-map-marker"></i>
+                </div>
+                <div class="function-name">地址管理</div>
+            </a>
+            <a href="favorites.html" class="function-card">
+                <div class="function-icon" style="background: linear-gradient(135deg, #e74c3c, #ec7063);">
+                    <i class="fa fa-heart"></i>
+                </div>
+                <div class="function-name">我的收藏</div>
+            </a>
+            <a href="profile.html" class="function-card">
+                <div class="function-icon" style="background: linear-gradient(135deg, #3498db, #5dade2);">
+                    <i class="fa fa-user"></i>
+                </div>
+                <div class="function-name">个人信息</div>
+            </a>
+        </div>
+        
+        <div class="orders-section">
+            <div class="section-title">
+                <i class="fa fa-list-alt" style="color: #ff6b35;"></i>
+                最近订单
+                <a href="order-list.html" style="margin-left: auto; color: #ff6b35; font-size: 14px; text-decoration: none;">查看全部 ></a>
+            </div>
+            <div id="orders-list"></div>
+        </div>
+    </main>
+    
+    <script>renderFooter();</script>
+    
+    <script>
+        const mockOrders = [
+            {
+                orderNo: 'ORD202401151234001',
+                items: [
+                    { image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=100', name: '招牌红烧肉' },
+                    { image: 'https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=100', name: '糖醋里脊' }
+                ],
+                total: 106,
+                status: '已完成',
+                createTime: '2024-01-15 12:34'
+            },
+            {
+                orderNo: 'ORD202401101845002',
+                items: [
+                    { image: 'https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=100', name: '番茄炒蛋' }
+                ],
+                total: 28,
+                status: '配送中',
+                createTime: '2024-01-10 18:45'
+            }
+        ];
+        
+        function renderOrders() {
+            const list = document.getElementById('orders-list');
+            list.innerHTML = mockOrders.map(order => `
+                <div class="order-card">
+                    <div class="order-top">
+                        <span class="order-no">订单号：${order.orderNo}</span>
+                        <span class="order-status">${order.status}</span>
+                    </div>
+                    <div class="order-items">
+                        ${order.items.map(item => `<img src="${item.image}" class="order-item-img">`).join('')}
+                    </div>
+                    <div class="order-bottom">
+                        <span class="order-time">${order.createTime}</span>
+                        <span class="order-total">¥${order.total}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function initPage() {
+            const user = getCurrentUser();
+            document.getElementById('user-avatar').textContent = user.username.charAt(0).toUpperCase();
+            document.getElementById('user-name').textContent = user.username;
+            const favorites = getFavorites();
+            document.getElementById('user-level').textContent = favorites.length >= 10 ? 'VIP会员' : '普通会员';
+            renderOrders();
+        }
+        
+        document.addEventListener('DOMContentLoaded', initPage);
+    </script>
+</body>
+</html>
